@@ -1,0 +1,1613 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wortwerkstatt Deutsch</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=Source+Sans+3:ital,wght@0,400;0,600;0,700;1,400&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;1,8..60,400&display=swap" rel="stylesheet">
+<style>
+:root{
+  /* Layout: sticky header with tabs; one ~1100px column; a dictionary entry is a stack of sections, forms in auto-fill card grids */
+  --bg:#f3f5f9; --surface:#ffffff; --surface-2:#eceff6; --ink:#141b2d; --muted:#586176; --line:#d9dee9;
+  --accent:#1c3f94; --accent-ink:#ffffff; --mark:#ffd84d; --mark-ink:#141b2d;
+  --der:#2160c4; --die:#c42f4b; --das:#1f8a58;
+  --ok:#1d7f4a; --warn:#a1640c; --bad:#b8322a;
+  --nom:#4b5567; --akk:#b45309; --dat:#6d28d9; --gen:#0f766e;
+  --font-display:"Bricolage Grotesque","Segoe UI",system-ui,sans-serif;
+  --font-body:"Source Sans 3","Segoe UI",system-ui,sans-serif;
+  --font-read:"Source Serif 4",Georgia,"Times New Roman",serif;
+  --r:10px;
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0e1320; --surface:#161d2e; --surface-2:#1e2639; --ink:#e6eaf3; --muted:#9ba4b8; --line:#2b354c;
+    --accent:#8fb2ff; --accent-ink:#0e1320; --mark:#f2c94c; --mark-ink:#141b2d;
+    --der:#72a7ff; --die:#ff8299; --das:#5fd29a;
+    --ok:#5fd393; --warn:#f2b45a; --bad:#ff7e70;
+    --nom:#aab4c6; --akk:#f6a53c; --dat:#bb9bf7; --gen:#4fd1c5;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0e1320; --surface:#161d2e; --surface-2:#1e2639; --ink:#e6eaf3; --muted:#9ba4b8; --line:#2b354c;
+  --accent:#8fb2ff; --accent-ink:#0e1320; --mark:#f2c94c; --mark-ink:#141b2d;
+  --der:#72a7ff; --die:#ff8299; --das:#5fd29a;
+  --ok:#5fd393; --warn:#f2b45a; --bad:#ff7e70;
+  --nom:#aab4c6; --akk:#f6a53c; --dat:#bb9bf7; --gen:#4fd1c5;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:17px/1.55 var(--font-body);-webkit-font-smoothing:antialiased}
+h1,h2,h3,h4,h5{font-family:var(--font-display);line-height:1.15;margin:0;text-wrap:balance;font-weight:700}
+p{margin:0}
+button,input,select,textarea{font:inherit;color:inherit}
+a{color:var(--accent)}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px;border-radius:6px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+mark{background:var(--mark);color:var(--mark-ink);padding:0 .15em;border-radius:3px}
+ins{background:color-mix(in srgb,var(--ok) 18%,transparent);color:inherit;text-decoration:none;border-bottom:2px solid var(--ok);padding:0 .1em}
+del{color:var(--bad);text-decoration-thickness:2px}
+.muted{color:var(--muted)}
+
+/* Header */
+.top{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.top-in{max-width:1120px;margin:0 auto;padding:10px 20px;display:flex;flex-wrap:wrap;align-items:center;gap:10px 24px}
+.brand{display:flex;align-items:center;gap:10px;margin-right:auto}
+.logo{width:36px;height:36px;border-radius:9px;background:var(--accent);color:var(--accent-ink);display:grid;place-items:center;font:700 19px/1 var(--font-display)}
+.brand strong{font:700 19px/1.1 var(--font-display);display:block}
+.brand small{color:var(--muted);font-size:13px}
+.stats{display:flex;gap:14px;font-size:14px;color:var(--muted);font-variant-numeric:tabular-nums;align-items:center}
+.stats b{color:var(--ink);font-size:16px}
+.rate{display:none;align-items:center;gap:6px;font-size:14px;color:var(--muted)}
+body.has-tts .rate{display:flex}
+.rate select{background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:2px 6px}
+nav.tabs{max-width:1120px;margin:0 auto;padding:0 20px;display:flex;gap:4px;overflow-x:auto}
+nav.tabs button{background:none;border:0;border-bottom:3px solid transparent;padding:8px 12px 9px;cursor:pointer;font-weight:600;color:var(--muted);white-space:nowrap}
+nav.tabs button[aria-selected="true"]{color:var(--ink);border-color:var(--accent)}
+nav.tabs .count{display:inline-block;min-width:20px;padding:0 6px;margin-left:6px;border-radius:10px;background:var(--surface-2);font-size:13px;color:var(--ink);font-variant-numeric:tabular-nums}
+
+main{max-width:1120px;margin:0 auto;padding:24px 20px 80px}
+.tab{display:grid;gap:22px}
+.tab[hidden]{display:none}
+.lead{color:var(--muted);max-width:68ch}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:18px 20px}
+
+/* Buttons & chips */
+.btn{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--surface);border-radius:8px;padding:7px 14px;cursor:pointer;font-weight:600;line-height:1.2}
+.btn:hover{border-color:var(--accent)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.btn.primary:hover{filter:brightness(1.08)}
+.btn.small{padding:4px 10px;font-size:14px}
+.btn.ghost{background:transparent}
+.btn[disabled]{opacity:.55;cursor:default}
+.btn.saved{background:color-mix(in srgb,var(--ok) 14%,var(--surface));border-color:var(--ok);color:var(--ok)}
+.chip{display:inline-flex;align-items:center;gap:4px;padding:2px 9px;border-radius:999px;background:var(--surface-2);font-size:13.5px;font-weight:600;color:var(--ink);border:1px solid transparent;line-height:1.5}
+.chip.soft{background:transparent;border-color:var(--line);color:var(--muted)}
+button.chip{cursor:pointer}
+button.chip:hover{border-color:var(--accent)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.icon{display:none;align-items:center;justify-content:center;width:30px;height:30px;border-radius:50%;border:1px solid var(--line);background:var(--surface);cursor:pointer;flex:none;color:var(--accent);vertical-align:middle}
+.icon svg{width:16px;height:16px}
+.icon:hover{border-color:var(--accent)}
+body.has-tts .icon.speak{display:inline-flex}
+body.has-mic .icon.mic{display:inline-flex}
+.icon.mic.on{background:var(--bad);border-color:var(--bad);color:#fff}
+.case{display:inline-block;font:700 12px/1.6 var(--font-body);padding:0 6px;border-radius:4px;color:#fff;vertical-align:1px;letter-spacing:.02em}
+.case-Nom{background:var(--nom)} .case-Akk{background:var(--akk)} .case-Dat{background:var(--dat)} .case-Gen{background:var(--gen)}
+:root[data-theme="dark"] .case{color:#0e1320}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .case{color:#0e1320}}
+.art{font-weight:700}
+.art-der{color:var(--der)} .art-die{color:var(--die)} .art-das{color:var(--das)}
+.pill{display:inline-block;padding:1px 10px;border-radius:999px;font-weight:700;font-size:13.5px}
+.pill.ok{background:color-mix(in srgb,var(--ok) 16%,transparent);color:var(--ok)}
+.pill.mid{background:color-mix(in srgb,var(--warn) 16%,transparent);color:var(--warn)}
+.pill.bad{background:color-mix(in srgb,var(--bad) 16%,transparent);color:var(--bad)}
+
+/* Search */
+.search{display:grid;gap:12px}
+.searchbar{display:flex;gap:8px}
+.searchbar input{flex:1;min-width:0;font-size:20px;padding:12px 16px;border-radius:10px;border:2px solid var(--line);background:var(--surface)}
+.searchbar input:focus{border-color:var(--accent);outline:none}
+.searchbar .btn{font-size:17px;padding:0 20px}
+.hints{display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center;font-size:14px}
+.hints .lbl{color:var(--muted);margin-right:2px}
+.note{border-left:4px solid var(--warn);background:color-mix(in srgb,var(--warn) 9%,var(--surface));padding:10px 14px;border-radius:6px;font-size:15px}
+.note[hidden]{display:none}
+
+/* Entry */
+.entry{display:grid;gap:18px}
+.entry-head{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:22px 24px;display:grid;gap:10px;border-top:5px solid var(--accent)}
+.entry-head.g-der{border-top-color:var(--der)} .entry-head.g-die{border-top-color:var(--die)} .entry-head.g-das{border-top-color:var(--das)}
+.eyebrow{font-size:13px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.hw-row{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.hw{font-size:clamp(30px,5vw,44px);letter-spacing:-.01em}
+.ipa{font-family:var(--font-read);color:var(--muted)}
+.en-line{font-size:19px;font-weight:600}
+.def{font-family:var(--font-read);font-size:18px;max-width:70ch}
+.def-en{color:var(--muted);max-width:70ch}
+.head-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:4px}
+.jump{display:flex;gap:6px;flex-wrap:wrap;padding:2px 0}
+.sec{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:20px 22px;display:grid;gap:14px;scroll-margin-top:150px}
+.sec>h3{font-size:22px;display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.sec>h3 small{font:400 15px var(--font-body);color:var(--muted)}
+.grid-2{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
+.ucard{border:1px solid var(--line);border-radius:8px;padding:12px 14px;display:grid;gap:4px;align-content:start}
+.ucard b{font-size:14px;letter-spacing:.03em;text-transform:uppercase;color:var(--accent)}
+.cases-text{font-family:var(--font-read);background:var(--surface-2);border-radius:8px;padding:12px 14px;max-width:80ch}
+.tbl-wrap{overflow-x:auto}
+table{border-collapse:collapse;width:100%}
+.ptable td,.ptable th{text-align:left;padding:10px 10px;border-top:1px solid var(--line);vertical-align:top}
+.ptable thead th{border-top:0;font-size:13px;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
+.ptable .pat{font-weight:700;white-space:nowrap}
+.ex-de{font-family:var(--font-read);font-size:17px}
+.ex-en{color:var(--muted);font-size:15px}
+.preps{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px}
+.prep{border:1px solid var(--line);border-radius:8px;padding:12px;display:grid;gap:4px}
+.prep .p{font:700 22px var(--font-display);display:flex;gap:8px;align-items:center}
+.exlist{list-style:none;margin:0;padding:0;display:grid;gap:2px}
+.exlist li{display:grid;grid-template-columns:120px 1fr;gap:4px 14px;padding:10px 0;border-top:1px solid var(--line)}
+.exlist li:first-child{border-top:0}
+.exlist .tense{font-size:13px;font-weight:700;color:var(--muted);padding-top:3px}
+.exlist .line{display:flex;gap:8px;align-items:flex-start}
+@media (max-width:560px){.exlist li{grid-template-columns:1fr}}
+.mistake{display:grid;gap:4px;padding:10px 0;border-top:1px solid var(--line)}
+.mistake:first-of-type{border-top:0}
+.mistake .wr{color:var(--bad);text-decoration:line-through;text-decoration-thickness:2px}
+.mistake .rt{color:var(--ok);font-weight:600}
+.tip{border-left:5px solid var(--mark);background:color-mix(in srgb,var(--mark) 14%,var(--surface));padding:12px 16px;border-radius:6px;font-family:var(--font-read)}
+.cloud{display:grid;gap:10px}
+.cloud h4{font-size:15px;color:var(--muted);font-family:var(--font-body);text-transform:uppercase;letter-spacing:.05em}
+
+/* Forms tables */
+.vmeta{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.stamm{font:700 20px var(--font-display);width:100%}
+.fgroup{display:grid;gap:10px}
+.fgroup>h4{font-size:15px;text-transform:uppercase;letter-spacing:.06em;color:var(--accent);font-family:var(--font-body);border-bottom:2px solid var(--line);padding-bottom:4px}
+.tgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px}
+.tcard{border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.tcard h5{font:700 14.5px var(--font-body);background:var(--surface-2);padding:6px 10px}
+.tcard table th{font-weight:400;color:var(--muted);text-align:left;padding:3px 6px 3px 10px;width:72px;font-size:14.5px;white-space:nowrap}
+.tcard table td{padding:3px 10px 3px 0;font-weight:600}
+.tcard tr:nth-child(odd){background:color-mix(in srgb,var(--surface-2) 45%,transparent)}
+.decl th,.decl td{padding:8px 10px;border-top:1px solid var(--line);text-align:left}
+.decl thead th{border-top:0;font-size:13px;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
+.decl tbody th{color:var(--muted);font-weight:600;width:120px}
+.decl td{font-weight:600}
+.skeleton{display:grid;gap:8px}
+.skeleton i{display:block;height:14px;border-radius:6px;background:linear-gradient(90deg,var(--surface-2),color-mix(in srgb,var(--surface-2) 40%,var(--surface)),var(--surface-2));background-size:200% 100%;animation:sh 1.4s infinite linear}
+@keyframes sh{to{background-position:-200% 0}}
+@media (prefers-reduced-motion:reduce){.skeleton i{animation:none}}
+
+/* Exercises */
+.tasks{margin:0;padding-left:22px;display:grid;gap:16px}
+.task{display:grid;gap:6px}
+.task-q{font-weight:600}
+.hint{font-size:14.5px;color:var(--muted)}
+.answer-row{display:flex;gap:8px;align-items:flex-start}
+textarea{width:100%;min-height:52px;resize:vertical;border:1px solid var(--line);border-radius:8px;padding:9px 12px;background:var(--surface);font-family:var(--font-read);font-size:17px}
+textarea:focus{border-color:var(--accent);outline:none}
+details.sample summary{cursor:pointer;color:var(--accent);font-size:14.5px;font-weight:600}
+details.sample p{margin-top:4px;font-family:var(--font-read)}
+.fb{display:grid;gap:4px}
+.fb:empty{display:none}
+.fbbox{border:1px solid var(--line);border-radius:8px;padding:10px 12px;display:grid;gap:5px;background:var(--surface-2)}
+.fbbox .corr{font-family:var(--font-read);font-size:17px}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.status{color:var(--muted);font-size:15px}
+
+/* Loading */
+.loading{display:grid;gap:14px}
+.loading .bar{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.dots::after{content:"";animation:dots 1.2s steps(4) infinite}
+@keyframes dots{0%{content:""}25%{content:"."}50%{content:".."}75%{content:"..."}}
+
+/* Saved */
+.savedtop{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.tile{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:14px 16px;display:grid;gap:2px}
+.tile b{font:700 30px var(--font-display);font-variant-numeric:tabular-nums}
+.tile span{color:var(--muted);font-size:14.5px}
+.tile.due b{color:var(--accent)}
+.filters{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.filters input{flex:1;min-width:180px;border:1px solid var(--line);border-radius:8px;padding:7px 12px;background:var(--surface)}
+.seg{display:flex;flex-wrap:wrap;gap:4px}
+.seg button{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:4px 12px;cursor:pointer;font-size:14.5px;font-weight:600}
+.seg button[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.slist{list-style:none;margin:0;padding:0;background:var(--surface);border:1px solid var(--line);border-radius:var(--r)}
+.srow{display:grid;grid-template-columns:1fr auto auto auto;gap:6px 14px;align-items:center;padding:10px 14px;border-top:1px solid var(--line)}
+.srow:first-child{border-top:0}
+.srow-main{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline;background:none;border:0;text-align:left;cursor:pointer;padding:2px 0;min-width:0}
+.srow-main .hw-s{font:700 19px var(--font-display)}
+.srow-main .en-s{color:var(--muted);font-size:15px}
+.lvl{display:flex;gap:2px}
+.lvl i{width:7px;height:16px;border-radius:2px;background:var(--surface-2);border:1px solid var(--line)}
+.lvl i.on{background:var(--accent);border-color:var(--accent)}
+.due-l{font-size:13.5px;color:var(--muted);white-space:nowrap;font-variant-numeric:tabular-nums}
+.due-l.now{color:var(--accent);font-weight:700}
+.sdetail{grid-column:1/-1;padding:6px 0 4px;display:grid;gap:6px}
+@media (max-width:640px){.srow{grid-template-columns:1fr auto}.srow .lvl,.srow .due-l{grid-column:auto}}
+.empty{padding:28px;text-align:center;color:var(--muted)}
+
+/* Review */
+.review{background:var(--surface);border:2px solid var(--accent);border-radius:14px;padding:22px 24px;display:grid;gap:14px}
+.review[hidden]{display:none}
+.rv-top{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;color:var(--muted);font-size:14.5px;align-items:center}
+.rv-progress{height:6px;background:var(--surface-2);border-radius:3px;overflow:hidden}
+.rv-progress i{display:block;height:100%;background:var(--accent)}
+.card-front{text-align:center;padding:16px 0 6px;display:grid;gap:8px;justify-items:center}
+.card-front .big{font:700 clamp(30px,6vw,46px)/1.1 var(--font-display)}
+.card-back{display:grid;gap:10px;border-top:1px dashed var(--line);padding-top:14px}
+.grades{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.grades .btn{justify-content:center;flex-direction:column;gap:0;padding:10px}
+.grades small{font-weight:400;font-size:13px;opacity:.8}
+.g-again{border-color:var(--bad)!important;color:var(--bad)}
+.g-hard{border-color:var(--warn)!important;color:var(--warn)}
+.g-good{border-color:var(--ok)!important;color:var(--ok)}
+
+/* Idioms */
+.dayhead{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
+.dayhead h2{font-size:28px}
+.idiom-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:14px}
+.idiom{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:18px 20px;display:grid;gap:10px;align-content:start}
+.idiom h3{font-size:24px;display:flex;gap:10px;align-items:flex-start}
+.literal{font-family:var(--font-read);font-style:italic;color:var(--muted)}
+.idiom dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:4px 12px}
+.idiom dt{font-size:13px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);font-weight:700;padding-top:3px}
+.idiom dd{margin:0}
+.quote{border-left:4px solid var(--mark);padding:4px 0 4px 12px;display:grid;gap:2px}
+.gen{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.gen select{border:1px solid var(--line);border-radius:8px;padding:7px 10px;background:var(--surface)}
+.archive{list-style:none;margin:0;padding:0;background:var(--surface);border:1px solid var(--line);border-radius:var(--r)}
+.archive li{border-top:1px solid var(--line)}
+.archive li:first-child{border-top:0}
+.archive summary{cursor:pointer;padding:10px 14px;display:flex;gap:10px;flex-wrap:wrap;align-items:baseline}
+.archive summary b{font-family:var(--font-display);font-size:17px}
+.archive summary span{color:var(--muted);font-size:15px}
+.archive .adet{padding:0 14px 14px;display:grid;gap:8px}
+
+/* Grammar */
+.field{min-width:640px}
+.field th,.field td{border:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top;font-size:15.5px}
+.field thead th{background:var(--surface-2);font-size:13px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted)}
+.field td.k{background:color-mix(in srgb,var(--accent) 10%,transparent);font-weight:700}
+.field td.vf{background:color-mix(in srgb,var(--mark) 18%,transparent)}
+.field .ty{font-size:13px;color:var(--muted);font-weight:700;white-space:nowrap}
+.refgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(330px,1fr));gap:14px}
+.ref{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:18px 20px;display:grid;gap:10px;align-content:start}
+.ref h3{font-size:20px}
+.ref ul{margin:0;padding-left:20px;display:grid;gap:4px}
+.ref .ex{font-family:var(--font-read)}
+.ref.wide{grid-column:1/-1}
+.mini{width:auto;font-size:15px}
+.mini th,.mini td{border:1px solid var(--line);padding:4px 8px;text-align:center}
+.mini thead th{background:var(--surface-2);font-size:13px}
+.mini tbody th{text-align:left;color:var(--muted);font-weight:600}
+.adjgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
+.adjgrid h4{font-size:15px;margin-bottom:4px;font-family:var(--font-body)}
+.cmp{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
+.cmp>div{border:1px solid var(--line);border-radius:8px;padding:12px 14px;display:grid;gap:4px}
+.cmp .lbl{font-size:13px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);font-weight:700}
+.cmp p{font-family:var(--font-read);font-size:18px}
+.errs{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.errs li{border:1px solid var(--line);border-radius:8px;padding:10px 12px;display:grid;gap:4px}
+.vchips{display:flex;flex-wrap:wrap;gap:6px}
+.vchips button{border:1px solid var(--line);background:var(--surface);border-radius:8px;padding:4px 10px;cursor:pointer;font-size:15px;text-align:left}
+.vchips button:hover{border-color:var(--accent)}
+.vchips button b{font-weight:700}
+.vchips button span{color:var(--muted)}
+
+#toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:10px;font-weight:600;box-shadow:0 8px 30px rgba(0,0,0,.25);z-index:50;max-width:90vw}
+#toast[hidden]{display:none}
+#partial{position:fixed;right:20px;bottom:22px;background:var(--bad);color:#fff;padding:8px 14px;border-radius:10px;font-weight:600;z-index:49;max-width:60vw}
+#partial[hidden]{display:none}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="top-in">
+    <div class="brand"><span class="logo" aria-hidden="true">W</span><div><strong>Wortwerkstatt</strong><small>Deutsch von B1 bis fließend</small></div></div>
+    <div class="stats" id="stats" aria-live="polite"></div>
+    <label class="rate" for="rateSel">Vorlesen
+      <select id="rateSel"><option value="1">normal</option><option value="0.8">langsam</option><option value="0.7">sehr langsam</option></select>
+    </label>
+  </div>
+  <nav class="tabs" role="tablist" aria-label="Bereiche">
+    <button role="tab" data-tab="woerterbuch" aria-selected="true">Wörterbuch</button>
+    <button role="tab" data-tab="meine-woerter" aria-selected="false">Meine Wörter<span class="count" id="navCount">0</span></button>
+    <button role="tab" data-tab="redewendungen" aria-selected="false">Redewendungen</button>
+    <button role="tab" data-tab="grammatik" aria-selected="false">Satzbau &amp; Grammatik</button>
+  </nav>
+</header>
+
+<main>
+<!-- ============ WÖRTERBUCH ============ -->
+<section class="tab" id="tab-woerterbuch" aria-label="Wörterbuch">
+  <div class="search">
+    <form class="searchbar" id="searchForm" autocomplete="off">
+      <label for="q" class="sr">Wort suchen</label>
+      <input id="q" type="search" placeholder="Wort, Verb, Nomen, Ausdruck … oder auf Englisch" spellcheck="false">
+      <button class="btn primary" type="submit">Nachschlagen</button>
+    </form>
+    <div class="hints" id="suggest"></div>
+    <div class="hints" id="recent"></div>
+    <p class="note" id="aiNote" hidden></p>
+  </div>
+  <div id="result"></div>
+</section>
+
+<!-- ============ MEINE WÖRTER ============ -->
+<section class="tab" id="tab-meine-woerter" aria-label="Meine Wörter" hidden>
+  <div class="savedtop" id="savedTiles"></div>
+  <p class="note" id="storeNote" hidden></p>
+  <div class="review" id="review" hidden></div>
+  <div class="filters">
+    <label for="savedSearch" class="sr">In meinen Wörtern suchen</label>
+    <input id="savedSearch" type="search" placeholder="In meinen Wörtern suchen …">
+    <div class="seg" id="savedSeg"></div>
+  </div>
+  <ul class="slist" id="savedList"></ul>
+  <p class="muted" id="storeInfo" style="font-size:14px"></p>
+</section>
+
+<!-- ============ REDEWENDUNGEN ============ -->
+<section class="tab" id="tab-redewendungen" aria-label="Redewendungen" hidden>
+  <div class="dayhead"><h2>Redewendungen des Tages</h2><span class="muted" id="dayLabel"></span></div>
+  <p class="lead">Jeden Tag drei neue Ausdrücke. Lies das Beispiel laut, schreib einen eigenen Satz und lass ihn prüfen. Was du behalten willst, speicherst du in „Meine Wörter“.</p>
+  <div class="idiom-grid" id="dailyIdioms"></div>
+  <div class="panel" style="display:grid;gap:12px">
+    <h3 style="font-size:20px">Mehr Ausdrücke zu einem Thema</h3>
+    <div class="gen">
+      <label for="genTheme">Thema</label>
+      <select id="genTheme">
+        <option>Arbeit und Meetings</option><option>Kundengespräche und Verhandlungen</option><option>Alltag und Freizeit</option><option>Gefühle und Stimmung</option><option>Streit und Diskussion</option><option>Geld und Wohnen</option><option>Zeit und Stress</option><option>Erfolg und Misserfolg</option><option>Essen und Trinken</option><option>Freundschaft und Familie</option>
+      </select>
+      <label for="genKind">Art</label>
+      <select id="genKind">
+        <option value="Redewendungen">Redewendungen</option><option value="Sprichwörter">Sprichwörter</option><option value="umgangssprachliche Ausdrücke">Umgangssprache</option><option value="Floskeln und Formulierungen für Meetings und E-Mails">Floskeln für Meetings &amp; E-Mails</option>
+      </select>
+      <button class="btn primary" data-action="gen-idioms" id="genBtn">5 neue Ausdrücke</button>
+      <span class="status" id="genStatus"></span>
+    </div>
+    <div class="idiom-grid" id="genIdioms"></div>
+  </div>
+  <div style="display:grid;gap:10px">
+    <div class="dayhead"><h3 style="font-size:22px">Archiv</h3><span class="muted" id="archCount"></span></div>
+    <div class="seg" id="archSeg"></div>
+    <ul class="archive" id="archive"></ul>
+  </div>
+</section>
+
+<!-- ============ GRAMMATIK ============ -->
+<section class="tab" id="tab-grammatik" aria-label="Satzbau und Grammatik" hidden>
+  <div class="panel" style="display:grid;gap:12px">
+    <h2 style="font-size:26px">Satz-Check</h2>
+    <p class="lead">Schreib oder sprich einen Satz oder einen kurzen Text. Du bekommst die Korrektur, eine Erklärung jedes Fehlers und den Satzbau im Feldermodell.</p>
+    <div class="answer-row">
+      <label for="satzIn" class="sr">Dein Text</label>
+      <textarea id="satzIn" rows="3" placeholder="z. B. Gestern ich habe mit meinem Chef über das Projekt gesprochen, weil wir haben ein Problem mit den Daten."></textarea>
+      <button class="icon mic" data-mic="satzIn" aria-label="Diktieren" title="Diktieren"></button>
+    </div>
+    <div class="row">
+      <button class="btn primary" data-action="satz-check" id="satzBtn">Prüfen</button>
+      <button class="btn ghost small" data-action="satz-example">Beispiel einsetzen</button>
+      <span class="status" id="satzStatus"></span>
+    </div>
+    <div id="satzOut" style="display:grid;gap:14px"></div>
+  </div>
+  <div class="refgrid" id="refgrid"></div>
+</section>
+</main>
+
+<div id="toast" role="status" hidden></div>
+<div id="partial" aria-live="polite" hidden></div>
+
+<script>
+'use strict';
+/* ---------------- helpers ---------------- */
+const $ = (s, r=document) => r.querySelector(s);
+const $$ = (s, r=document) => [...r.querySelectorAll(s)];
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const plain = s => String(s ?? '').replace(/\*\*/g, '');
+const marks = s => esc(s).replace(/\*\*(.+?)\*\*/g, '<mark>$1</mark>');
+const arr = v => Array.isArray(v) ? v : (v ? [v] : []);
+const clean = o => JSON.parse(JSON.stringify(o));
+const LS = {
+  get(k, d){ try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch { return d; } },
+  set(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch {} }
+};
+const pad = n => String(n).padStart(2,'0');
+const fmtDate = d => d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const today = () => fmtDate(new Date());
+const addDays = (iso, n) => { const [y,m,d] = iso.split('-').map(Number); return fmtDate(new Date(y, m-1, d+n)); };
+const daysBetween = (a, b) => { const [y1,m1,d1]=a.split('-').map(Number), [y2,m2,d2]=b.split('-').map(Number); return Math.round((new Date(y2,m2-1,d2)-new Date(y1,m1-1,d1))/864e5); };
+const slug = s => plain(s).toLowerCase().replace(/ä/g,'ae').replace(/ö/g,'oe').replace(/ü/g,'ue').replace(/ß/g,'ss')
+  .normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'').slice(0,100) || 'x';
+const normHW = s => plain(s).toLowerCase().trim().replace(/\s+/g,' ').replace(/^(der|die|das)\s+/,'').replace(/^sich\s+/,'').replace(/[.!?]$/,'');
+const wordId = hw => 'w-' + slug(normHW(hw));
+const idiomId = de => 'r-' + slug(de);
+const PRON = ['ich','du','er/sie/es','wir','ihr','sie/Sie'];
+const INTERVALS = [0,1,2,4,8,16,32,64];
+const ICON = {
+  speak:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H2v6h4l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M19 5a10 10 0 0 1 0 14"/></svg>',
+  mic:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0 0 14 0"/><path d="M12 17v5"/></svg>'
+};
+const sayBtn = (text, label='Anhören') => `<button class="icon speak" data-say="${esc(plain(text))}" aria-label="${esc(label)}" title="${esc(label)}">${ICON.speak}</button>`;
+const micBtn = id => `<button class="icon mic" data-mic="${id}" aria-label="Diktieren" title="Diktieren (sprechen statt tippen)">${ICON.mic}</button>`;
+const caseChips = s => esc(s).replace(/\((Akk|Dat|Gen|Nom)\.?\)/g, '<span class="case case-$1">$1</span>');
+function headwordHTML(hw, gender){
+  const m = /^(der|die|das)\s+(.*)$/i.exec(plain(hw)||'');
+  let art = (gender||'').toLowerCase(), rest = plain(hw);
+  if (m){ art = m[1].toLowerCase(); rest = m[2]; }
+  if (['der','die','das'].includes(art)) return `<span class="art art-${art}">${art}</span> ${esc(rest)}`;
+  return esc(rest);
+}
+function toast(msg){ const t=$('#toast'); t.textContent=msg; t.hidden=false; clearTimeout(toast._t); toast._t=setTimeout(()=>t.hidden=true, 3200); }
+function verdictPill(v){
+  const s = String(v||'').toLowerCase();
+  if (s.startsWith('richtig')) return '<span class="pill ok">richtig</span>';
+  if (s.startsWith('fast')) return '<span class="pill mid">fast richtig</span>';
+  return '<span class="pill bad">' + (s==='fehlerhaft' ? 'fehlerhaft' : 'noch nicht richtig') + '</span>';
+}
+function diffWords(a, b){
+  const A = String(a).split(/\s+/).filter(Boolean), B = String(b).split(/\s+/).filter(Boolean);
+  const n=A.length, m=B.length;
+  if (n*m > 60000) return {a:esc(a), b:esc(b)};
+  const dp = Array.from({length:n+1}, () => new Array(m+1).fill(0));
+  for (let i=n-1;i>=0;i--) for (let j=m-1;j>=0;j--) dp[i][j] = A[i]===B[j] ? dp[i+1][j+1]+1 : Math.max(dp[i+1][j], dp[i][j+1]);
+  let i=0, j=0; const oa=[], ob=[];
+  while (i<n && j<m){
+    if (A[i]===B[j]){ oa.push(esc(A[i])); ob.push(esc(B[j])); i++; j++; }
+    else if (dp[i+1][j] >= dp[i][j+1]) oa.push('<del>'+esc(A[i++])+'</del>');
+    else ob.push('<ins>'+esc(B[j++])+'</ins>');
+  }
+  while (i<n) oa.push('<del>'+esc(A[i++])+'</del>');
+  while (j<m) ob.push('<ins>'+esc(B[j++])+'</ins>');
+  return {a:oa.join(' '), b:ob.join(' ')};
+}
+
+/* ---------------- built-in data ---------------- */
+const SUGGEST = ['sich bewerben','verzichten','die Voraussetzung','berücksichtigen','sich auseinandersetzen','nachhaltig','Bescheid geben','die Herausforderung','umgehen','beantragen','sich durchsetzen','die Rücksicht','zuverlässig','sich verlassen','vorschlagen','die Vereinbarung','ausreichend','sich gewöhnen','abhängen','trotzdem','der Zusammenhang','überzeugen','die Ahnung','erledigen','to deal with','to postpone','sich beschweren','die Frist','auffallen','vermeiden'];
+
+const DEMO = {
+ entry:{
+  headword:'sich bewerben', pos:'Verb', gender:null, level:'B1', ipa:'[zɪç bəˈvɛʁbn̩]',
+  english:['to apply (for a job, place, contract)','(etw. bewerben) to promote, advertise'],
+  definition:'sich mit einem Schreiben und Unterlagen um eine Stelle, einen Platz oder einen Auftrag bemühen',
+  definitionEn:'to formally put yourself forward for a job, a place, a contract or a grant',
+  register:'neutral',
+  usage:[
+   {context:'Beruf & Karriere', text:'Für Stellen, Praktika und Ausbildungsplätze: „Ich bewerbe mich als Business Analyst.“'},
+   {context:'Aufträge & Ausschreibungen', text:'Firmen bewerben sich um Projekte oder öffentliche Aufträge: „Wir bewerben uns um die Ausschreibung.“'},
+   {context:'Studium & Förderung', text:'Für Studienplätze, Stipendien oder Förderprogramme.'},
+   {context:'Ohne „sich“ (Marketing)', text:'„Ein Produkt bewerben“ heißt: Werbung dafür machen.'}
+  ],
+  patterns:[
+   {pattern:'sich um etw. (Akk) bewerben', meaning:'to apply for sth', example:'Ich **bewerbe mich** um die Stelle als Projektleiter.', exampleEn:'I’m applying for the position of project manager.'},
+   {pattern:'sich bei jdm./einer Firma (Dat) bewerben', meaning:'to apply to/at a company', example:'Sie **hat sich** bei drei Softwarefirmen **beworben**.', exampleEn:'She has applied to three software companies.'},
+   {pattern:'sich als … (Nom) bewerben', meaning:'to apply as …', example:'Er **bewirbt sich** als Berater.', exampleEn:'He’s applying as a consultant.'},
+   {pattern:'sich auf eine Anzeige (Akk) bewerben', meaning:'to apply in response to an ad', example:'Ich **bewerbe mich** auf Ihre Stellenanzeige vom 3. November.', exampleEn:'I’m applying in response to your job ad of 3 November.'},
+   {pattern:'etw. (Akk) bewerben', meaning:'to promote/advertise sth', example:'Die Firma **bewirbt** ihr neues Produkt auf LinkedIn.', exampleEn:'The company is promoting its new product on LinkedIn.'}
+  ],
+  prepositions:[
+   {prep:'um', case:'Akk', meaning:'for (the position, the thing)', example:'sich um ein Stipendium bewerben', exampleEn:'to apply for a scholarship'},
+   {prep:'bei', case:'Dat', meaning:'at / to (the employer)', example:'sich bei der Telekom bewerben', exampleEn:'to apply to Telekom'},
+   {prep:'auf', case:'Akk', meaning:'in response to (an ad)', example:'sich auf eine Stellenanzeige bewerben', exampleEn:'to apply to a job ad'},
+   {prep:'als', case:'Nom', meaning:'as (a role)', example:'sich als Entwickler bewerben', exampleEn:'to apply as a developer'}
+  ],
+  cases:'Das Reflexivpronomen steht im Akkusativ (mich, dich, sich …). Wofür? → um + Akkusativ. Wo? → bei + Dativ. Als was? → als + derselbe Kasus wie das Subjekt (meist Nominativ).',
+  examples:[
+   {de:'Ich **bewerbe mich** um ein Praktikum im Vertrieb.', en:'I’m applying for an internship in sales.', tense:'Präsens'},
+   {de:'**Hast** du **dich** schon **beworben**?', en:'Have you applied yet?', tense:'Perfekt'},
+   {de:'Damals **bewarb** sie **sich** bei über zwanzig Unternehmen.', en:'Back then she applied to over twenty companies.', tense:'Präteritum'},
+   {de:'An deiner Stelle **würde** ich **mich** sofort **bewerben**.', en:'If I were you, I’d apply right away.', tense:'Konjunktiv II'},
+   {de:'Ich habe gehört, dass er **sich** bei SAP **beworben hat**.', en:'I heard that he applied to SAP.', tense:'Nebensatz'},
+   {de:'Es lohnt sich, **sich** frühzeitig **zu bewerben**.', en:'It’s worth applying early.', tense:'zu-Infinitiv'},
+   {de:'**Bewirb dich** einfach – mehr als Nein sagen können sie nicht!', en:'Just apply – the worst they can say is no!', tense:'Imperativ'}
+  ],
+  collocations:['sich erfolgreich bewerben','sich initiativ bewerben','sich online bewerben','sich auf eine Ausschreibung bewerben','die Bewerbungsunterlagen einreichen'],
+  synonyms:['sich bemühen um','kandidieren (Politik)','sich melden für'],
+  antonyms:['die Bewerbung zurückziehen','absagen'],
+  wordFamily:['die Bewerbung','der Bewerber','das Bewerbungsgespräch','die Bewerbungsfrist','die Initiativbewerbung'],
+  mistakes:[
+   {wrong:'Ich bewerbe für die Stelle.', right:'Ich bewerbe mich um die Stelle.', why:'Im Sinn von „to apply“ ist das Verb reflexiv, und „for“ heißt hier „um“ (+ Akk), nicht „für“.'},
+   {wrong:'Er bewerbt sich bei Siemens.', right:'Er bewirbt sich bei Siemens.', why:'Starkes Verb mit Vokalwechsel e → i in der 2. und 3. Person Singular.'},
+   {wrong:'Ich habe mich bei der Firma beworbt.', right:'Ich habe mich bei der Firma beworben.', why:'Das Partizip II ist unregelmäßig: beworben.'}
+  ],
+  tip:'Gleiches Muster wie „sterben“: bewerben – bewirbt – bewarb – hat beworben (e – i – a – o).',
+  exercises:[
+   {task:'Schreib den ersten Satz eines formellen Anschreibens.', hint:'Hiermit … mich um + Akk / auf Ihre Anzeige', sample:'Hiermit bewerbe ich mich um die ausgeschriebene Stelle als Senior Business Analyst.'},
+   {task:'Erzähl im Perfekt, wo sich ein Freund oder eine Freundin beworben hat.', hint:'hat sich bei + Dat … beworben', sample:'Mein Freund hat sich bei einer Bank in Frankfurt beworben.'},
+   {task:'Gib jemandem einen Rat mit Konjunktiv II.', hint:'An deiner Stelle würde ich …', sample:'An deiner Stelle würde ich mich auch initiativ bewerben.'},
+   {task:'Verbinde zwei Gedanken mit „obwohl“ (Verb ans Ende!).', hint:'…, obwohl ich mich … beworben habe.', sample:'Ich wurde zum Gespräch eingeladen, obwohl ich mich sehr spät beworben habe.'}
+  ]
+ },
+ forms:{
+  headword:'sich bewerben', kind:'verb', note:'Konjunktiv II „bewürbe“ ist selten; im Alltag sagt man „würde mich bewerben“.',
+  verb:{
+   stammformen:'bewerben – bewirbt – bewarb – hat beworben', hilfsverb:'haben', typ:'stark', trennbar:false, reflexiv:'immer', reflexivKasus:'Akk',
+   partizip1:'sich bewerbend', partizip2:'beworben', zuInfinitiv:'sich zu bewerben',
+   indikativ:{
+    'Präsens':['bewerbe mich','bewirbst dich','bewirbt sich','bewerben uns','bewerbt euch','bewerben sich'],
+    'Präteritum':['bewarb mich','bewarbst dich','bewarb sich','bewarben uns','bewarbt euch','bewarben sich'],
+    'Perfekt':['habe mich beworben','hast dich beworben','hat sich beworben','haben uns beworben','habt euch beworben','haben sich beworben'],
+    'Plusquamperfekt':['hatte mich beworben','hattest dich beworben','hatte sich beworben','hatten uns beworben','hattet euch beworben','hatten sich beworben'],
+    'Futur I':['werde mich bewerben','wirst dich bewerben','wird sich bewerben','werden uns bewerben','werdet euch bewerben','werden sich bewerben'],
+    'Futur II':['werde mich beworben haben','wirst dich beworben haben','wird sich beworben haben','werden uns beworben haben','werdet euch beworben haben','werden sich beworben haben']
+   },
+   konjunktiv1:{
+    'Präsens':['bewerbe mich','bewerbest dich','bewerbe sich','bewerben uns','bewerbet euch','bewerben sich'],
+    'Perfekt':['habe mich beworben','habest dich beworben','habe sich beworben','haben uns beworben','habet euch beworben','haben sich beworben']
+   },
+   konjunktiv2:{
+    'Präteritum':['bewürbe mich','bewürbest dich','bewürbe sich','bewürben uns','bewürbet euch','bewürben sich'],
+    'Plusquamperfekt':['hätte mich beworben','hättest dich beworben','hätte sich beworben','hätten uns beworben','hättet euch beworben','hätten sich beworben'],
+    'würde + Infinitiv':['würde mich bewerben','würdest dich bewerben','würde sich bewerben','würden uns bewerben','würdet euch bewerben','würden sich bewerben']
+   },
+   imperativ:{du:'Bewirb dich!', ihr:'Bewerbt euch!', Sie:'Bewerben Sie sich!', wir:'Bewerben wir uns!'},
+   passiv:{'Präsens':'Das Produkt wird online beworben.','Präteritum':'Das Produkt wurde online beworben.','Perfekt':'Das Produkt ist online beworben worden.','Modalverb':'Das Produkt muss besser beworben werden.', note:'Nur im Sinn von „Werbung machen“ (etw. bewerben). „sich bewerben“ hat kein Passiv.'}
+  },
+  noun:null, adjective:null
+ }
+};
+
+/* Idioms: [de, literal, meaning, en, register(n|u), theme, example, exampleEn] */
+const IDIOMS_RAW = [
+["jdm. die Daumen drücken","to press the thumbs for sb","jdm. Glück wünschen","to keep one’s fingers crossed for sb","n","Gefühle","Morgen habe ich mein Vorstellungsgespräch – drück mir die Daumen!","I’ve got my job interview tomorrow – keep your fingers crossed for me!"],
+["Tomaten auf den Augen haben","to have tomatoes on one’s eyes","etwas Offensichtliches nicht sehen","to be blind to the obvious","u","Alltag","Hast du Tomaten auf den Augen? Die Ampel war doch rot!","Are you blind? The light was red!"],
+["Das ist nicht mein Bier.","That’s not my beer.","Das geht mich nichts an; dafür bin ich nicht zuständig.","That’s not my problem.","u","Arbeit","Wie die Buchhaltung das löst, ist nicht mein Bier.","How accounting solves that is not my problem."],
+["Ich verstehe nur Bahnhof.","I only understand ‘train station’.","Ich verstehe überhaupt nichts.","It’s all Greek to me.","u","Kommunikation","Er hat die neue Steuerregel erklärt, aber ich verstehe nur Bahnhof.","He explained the new tax rule, but it’s all Greek to me."],
+["den Nagel auf den Kopf treffen","to hit the nail on the head","genau das Richtige sagen oder erkennen","to hit the nail on the head","n","Kommunikation","Mit deiner Analyse hast du den Nagel auf den Kopf getroffen.","You hit the nail on the head with your analysis."],
+["auf dem Holzweg sein","to be on the logging track","sich irren, falsch liegen","to be on the wrong track","n","Arbeit","Wenn du glaubst, dass das Problem an der Software liegt, bist du auf dem Holzweg.","If you think the problem is the software, you’re on the wrong track."],
+["etw. auf die lange Bank schieben","to push sth onto the long bench","etwas immer wieder aufschieben","to put sth off","n","Arbeit","Die Steuererklärung sollten wir nicht länger auf die lange Bank schieben.","We shouldn’t put off the tax return any longer."],
+["die Kirche im Dorf lassen","to leave the church in the village","nicht übertreiben","to not get carried away","u","Kommunikation","Lass mal die Kirche im Dorf – es war doch nur ein kleiner Fehler.","Let’s not get carried away – it was just a small mistake."],
+["jdm. auf den Keks gehen","to go on sb’s biscuit","jdn. nerven","to get on sb’s nerves","u","Gefühle","Das ständige Klingeln des Telefons geht mir echt auf den Keks.","The constant ringing of the phone really gets on my nerves."],
+["Schwein haben","to have pig","Glück haben","to be lucky","u","Alltag","Wir haben den letzten Zug noch erwischt – da hatten wir echt Schwein!","We still caught the last train – we were really lucky!"],
+["ins Fettnäpfchen treten","to step into the little pot of grease","etwas Peinliches oder Unpassendes sagen oder tun","to put one’s foot in it","n","Kommunikation","Ich bin voll ins Fettnäpfchen getreten, als ich nach ihrem Ex-Mann gefragt habe.","I really put my foot in it when I asked about her ex-husband."],
+["um den heißen Brei herumreden","to talk around the hot porridge","nicht direkt sagen, worum es geht","to beat around the bush","n","Kommunikation","Red nicht um den heißen Brei herum – was ist das Problem?","Don’t beat around the bush – what’s the problem?"],
+["unter vier Augen","under four eyes","privat, nur zu zweit","in private","n","Arbeit","Können wir das kurz unter vier Augen besprechen?","Can we discuss this briefly in private?"],
+["den Faden verlieren","to lose the thread","nicht mehr wissen, was man sagen wollte","to lose one’s train of thought","n","Kommunikation","Entschuldigung, jetzt habe ich den Faden verloren. Wo war ich?","Sorry, I’ve lost my train of thought. Where was I?"],
+["etw. unter den Teppich kehren","to sweep sth under the carpet","ein Problem verheimlichen","to sweep sth under the rug","n","Arbeit","Fehler im Projekt sollte man nicht unter den Teppich kehren.","You shouldn’t sweep mistakes in a project under the rug."],
+["mit jdm. ein Hühnchen zu rupfen haben","to have a chicken to pluck with sb","mit jdm. noch einen Streit klären müssen","to have a bone to pick with sb","u","Gefühle","Mit dir habe ich noch ein Hühnchen zu rupfen!","I’ve got a bone to pick with you!"],
+["jdm. reinen Wein einschenken","to pour sb pure wine","jdm. ehrlich die (unangenehme) Wahrheit sagen","to give it to sb straight","n","Kommunikation","Ich muss dir reinen Wein einschenken: Das Budget reicht nicht.","I have to be straight with you: the budget isn’t enough."],
+["Da steppt der Bär.","The bear is tap-dancing there.","Da ist viel los, da ist Party.","That’s where the action is.","u","Alltag","Komm am Samstag mit – auf dem Stadtfest steppt der Bär!","Come along on Saturday – the city festival is where the action is!"],
+["Alles in Butter.","Everything in butter.","Alles ist in Ordnung.","Everything’s fine.","u","Alltag","Keine Sorge, der Server läuft wieder – alles in Butter.","Don’t worry, the server is running again – everything’s fine."],
+["zwei Fliegen mit einer Klappe schlagen","to swat two flies with one swatter","mit einer Handlung zwei Ziele erreichen","to kill two birds with one stone","n","Alltag","Ich fahre mit dem Rad zur Arbeit und schlage so zwei Fliegen mit einer Klappe: Sport und kein Stau.","I cycle to work and kill two birds with one stone: exercise and no traffic jams."],
+["das A und O","the A and O (alpha and omega)","das Wichtigste","the be-all and end-all","n","Arbeit","Bei einer ERP-Einführung ist eine saubere Datenmigration das A und O.","In an ERP rollout, clean data migration is the be-all and end-all."],
+["ins Blaue hinein","into the blue","ohne Plan, ohne festes Ziel","without a plan / at random","n","Alltag","Wir sind einfach ins Blaue hineingefahren und haben ein tolles Dorf entdeckt.","We just drove off without a plan and discovered a great village."],
+["jdm. einen Bären aufbinden","to tie a bear onto sb","jdm. eine Lüge erzählen, die er glauben soll","to pull sb’s leg","u","Kommunikation","Du willst mir einen Bären aufbinden – der Chef hat doch nicht gekündigt!","You’re pulling my leg – the boss hasn’t really quit!"],
+["die Nase voll haben (von etw.)","to have one’s nose full","genug von etw. haben, es satthaben","to be fed up (with sth)","u","Gefühle","Ich habe die Nase voll von den ständigen Überstunden.","I’m fed up with the constant overtime."],
+["sich (Dat) an etw. die Zähne ausbeißen","to bite one’s teeth out on sth","sich lange vergeblich mit etw. Schwierigem abmühen","to struggle in vain with sth","n","Arbeit","An diesem Bug beiße ich mir seit Tagen die Zähne aus.","I’ve been struggling with this bug for days."],
+["am Ball bleiben","to stay on the ball","weitermachen, dranbleiben","to keep at it","n","Arbeit","Beim Deutschlernen ist es wichtig, jeden Tag am Ball zu bleiben.","When learning German, it’s important to keep at it every day."],
+["etw. aus dem Ärmel schütteln","to shake sth out of one’s sleeve","etwas ohne Mühe und Vorbereitung machen","to pull sth out of thin air","n","Arbeit","So eine Präsentation kann ich nicht einfach aus dem Ärmel schütteln.","I can’t just pull a presentation like that out of thin air."],
+["auf Augenhöhe","at eye level","gleichberechtigt, mit gegenseitigem Respekt","on an equal footing","n","Arbeit","Uns ist wichtig, mit unseren Kunden auf Augenhöhe zu sprechen.","It’s important to us to talk with our clients on an equal footing."],
+["grünes Licht geben","to give green light","etwas erlauben, freigeben","to give the green light","n","Arbeit","Die Geschäftsführung hat grünes Licht für das Projekt gegeben.","Management has given the green light for the project."],
+["ein Auge zudrücken","to press one eye shut","nachsichtig sein, etwas nicht so streng sehen","to turn a blind eye","n","Alltag","Diesmal drücke ich noch ein Auge zu, aber komm bitte nicht wieder zu spät.","This time I’ll turn a blind eye, but please don’t be late again."],
+["kein Blatt vor den Mund nehmen","to put no leaf in front of one’s mouth","offen und direkt seine Meinung sagen","to not mince one’s words","n","Kommunikation","Unsere Teamleiterin nimmt kein Blatt vor den Mund.","Our team lead doesn’t mince her words."],
+["den Ton angeben","to give the tone","bestimmen, was gemacht wird","to call the shots","n","Arbeit","In diesem Projekt gibt eindeutig der Kunde den Ton an.","In this project, the client is clearly calling the shots."],
+["etw. in den Sand setzen","to set sth into the sand","etwas misslingen lassen, scheitern","to mess sth up","u","Arbeit","Er hat die Präsentation total in den Sand gesetzt.","He completely messed up the presentation."],
+["über seinen eigenen Schatten springen","to jump over one’s own shadow","sich überwinden, etwas gegen die eigene Gewohnheit tun","to swallow one’s pride","n","Gefühle","Ich bin über meinen Schatten gesprungen und habe mich zuerst entschuldigt.","I swallowed my pride and apologized first."],
+["den Kopf in den Sand stecken","to stick one’s head in the sand","ein Problem ignorieren","to bury one’s head in the sand","n","Gefühle","Wenn die Zahlen schlecht sind, hilft es nicht, den Kopf in den Sand zu stecken.","When the figures are bad, burying your head in the sand doesn’t help."],
+["auf der Hand liegen","to lie on the hand","offensichtlich sein","to be obvious","n","Kommunikation","Die Vorteile der Automatisierung liegen auf der Hand.","The advantages of automation are obvious."],
+["jdm. unter die Arme greifen","to grab sb under the arms","jdm. (oft finanziell) helfen","to help sb out","n","Alltag","Meine Eltern haben mir beim Umzug unter die Arme gegriffen.","My parents helped me out with the move."],
+["ins kalte Wasser springen","to jump into cold water","etwas Neues ohne Vorbereitung beginnen","to jump in at the deep end","n","Arbeit","An meinem ersten Tag musste ich direkt ins kalte Wasser springen und den Workshop leiten.","On my first day I had to jump in at the deep end and lead the workshop."],
+["sich wie ein Schneekönig freuen","to be as happy as a snow king (a wren)","sich sehr freuen","to be over the moon","u","Gefühle","Als die Zusage kam, habe ich mich wie ein Schneekönig gefreut.","When the offer came, I was over the moon."],
+["etw. auf dem Kasten haben","to have sth on the box","klug sein, viel können","to know one’s stuff","u","Arbeit","Die neue Entwicklerin hat echt was auf dem Kasten.","The new developer really knows her stuff."],
+["das Handtuch werfen","to throw the towel","aufgeben","to throw in the towel","n","Gefühle","Nach drei Jahren hat er das Handtuch geworfen und die Firma verlassen.","After three years he threw in the towel and left the company."],
+["aus einer Mücke einen Elefanten machen","to make an elephant out of a mosquito","etwas Unwichtiges stark übertreiben","to make a mountain out of a molehill","n","Kommunikation","Es ist nur ein Tippfehler – mach doch aus einer Mücke keinen Elefanten!","It’s just a typo – don’t make a mountain out of a molehill!"],
+["Lügen haben kurze Beine.","Lies have short legs.","Lügen werden schnell entdeckt.","The truth will out.","n","Sprichwort","Er hat behauptet, krank zu sein, aber Lügen haben kurze Beine – man hat ihn im Kino gesehen.","He claimed he was sick, but the truth will out – he was seen at the cinema."],
+["Wer rastet, der rostet.","Who rests, rusts.","Wer nicht aktiv bleibt, verliert seine Fähigkeiten.","Use it or lose it.","n","Sprichwort","Ich mache jeden Tag ein bisschen Deutsch – wer rastet, der rostet.","I do a bit of German every day – use it or lose it."],
+["Übung macht den Meister.","Practice makes the master.","Durch Üben wird man gut.","Practice makes perfect.","n","Sprichwort","Deine Aussprache wird jeden Tag besser – Übung macht den Meister!","Your pronunciation gets better every day – practice makes perfect!"],
+["Morgenstund hat Gold im Mund.","The morning hour has gold in its mouth.","Wer früh anfängt, erreicht viel.","The early bird catches the worm.","n","Sprichwort","Ich beantworte meine E-Mails um sieben Uhr – Morgenstund hat Gold im Mund.","I answer my emails at seven – the early bird catches the worm."],
+["Der Apfel fällt nicht weit vom Stamm.","The apple doesn’t fall far from the trunk.","Kinder ähneln ihren Eltern.","The apple doesn’t fall far from the tree.","n","Sprichwort","Ihr Vater war auch Ingenieur – der Apfel fällt nicht weit vom Stamm.","Her father was an engineer too – the apple doesn’t fall far from the tree."],
+["Ende gut, alles gut.","End good, all good.","Wenn das Ergebnis gut ist, sind die Probleme vorher egal.","All’s well that ends well.","n","Sprichwort","Der Go-live war stressig, aber das System läuft – Ende gut, alles gut.","The go-live was stressful, but the system is running – all’s well that ends well."],
+["Aller Anfang ist schwer.","Every beginning is hard.","Am Anfang ist alles schwierig.","Every beginning is hard.","n","Sprichwort","Die ersten Wochen im neuen Job sind anstrengend, aber aller Anfang ist schwer.","The first weeks in a new job are tiring, but every beginning is hard."],
+["Wo ein Wille ist, ist auch ein Weg.","Where there is a will, there is also a way.","Mit genug Motivation schafft man alles.","Where there’s a will, there’s a way.","n","Sprichwort","Neben dem Job noch C1 machen? Wo ein Wille ist, ist auch ein Weg.","Doing C1 on top of your job? Where there’s a will, there’s a way."],
+["Viele Köche verderben den Brei.","Many cooks spoil the porridge.","Wenn zu viele mitbestimmen, wird das Ergebnis schlecht.","Too many cooks spoil the broth.","n","Sprichwort","Lass uns das Konzept zu zweit schreiben – viele Köche verderben den Brei.","Let’s write the concept as a pair – too many cooks spoil the broth."],
+["Wer A sagt, muss auch B sagen.","Who says A must also say B.","Wer etwas anfängt, muss es auch zu Ende führen.","In for a penny, in for a pound.","n","Sprichwort","Du hast dem Kunden zugesagt – wer A sagt, muss auch B sagen.","You committed to the client – in for a penny, in for a pound."],
+["Es ist noch kein Meister vom Himmel gefallen.","No master has ever fallen from the sky.","Niemand kann etwas sofort perfekt.","Nobody is born an expert.","n","Sprichwort","Mach dir keine Sorgen wegen der Fehler – es ist noch kein Meister vom Himmel gefallen.","Don’t worry about the mistakes – nobody is born an expert."],
+["Hals- und Beinbruch!","Neck and leg fracture!","Viel Glück! (vor einer Prüfung oder einem Auftritt)","Break a leg!","u","Alltag","Du hast heute deine Prüfung? Hals- und Beinbruch!","You have your exam today? Break a leg!"],
+["die Katze im Sack kaufen","to buy the cat in the sack","etwas kaufen, ohne es vorher zu prüfen","to buy a pig in a poke","n","Alltag","Ich will die Wohnung erst besichtigen – ich kaufe doch nicht die Katze im Sack.","I want to view the apartment first – I’m not buying a pig in a poke."],
+["Das ist mir Wurst.","That’s sausage to me.","Das ist mir egal.","I couldn’t care less.","u","Gefühle","Ob wir Pizza oder Pasta essen, ist mir Wurst.","Whether we eat pizza or pasta, I couldn’t care less."],
+["fix und fertig sein","to be fixed and finished","völlig erschöpft sein","to be completely worn out","u","Gefühle","Nach dem zwölfstündigen Workshop war ich fix und fertig.","After the twelve-hour workshop I was completely worn out."],
+["jdn. auf dem Laufenden halten","to keep sb on the running","jdn. regelmäßig informieren","to keep sb posted","n","Arbeit","Bitte halten Sie mich über den Stand des Projekts auf dem Laufenden.","Please keep me posted on the status of the project."],
+["etw. unter Dach und Fach bringen","to bring sth under roof and compartment","etwas erfolgreich abschließen","to get sth signed and sealed","n","Arbeit","Bis Freitag wollen wir den Vertrag unter Dach und Fach bringen.","We want to get the contract signed and sealed by Friday."],
+["an einem Strang ziehen","to pull on one rope","gemeinsam auf dasselbe Ziel hinarbeiten","to pull together","n","Arbeit","Wenn alle Abteilungen an einem Strang ziehen, schaffen wir die Deadline.","If all departments pull together, we’ll make the deadline."],
+["den Überblick verlieren","to lose the overview","nicht mehr wissen, was alles los ist","to lose track","n","Arbeit","Bei so vielen offenen Tickets verliert man leicht den Überblick.","With so many open tickets, it’s easy to lose track."],
+["etw. im Griff haben","to have sth in one’s grip","etwas unter Kontrolle haben","to have sth under control","n","Arbeit","Keine Panik, ich habe die Situation im Griff.","Don’t panic, I have the situation under control."],
+["auf Nummer sicher gehen","to go on number safe","kein Risiko eingehen","to play it safe","n","Alltag","Ich gehe auf Nummer sicher und mache vor dem Update ein Backup.","I’ll play it safe and make a backup before the update."],
+["zwischen den Zeilen lesen","to read between the lines","das Unausgesprochene verstehen","to read between the lines","n","Kommunikation","Wenn man zwischen den Zeilen liest, ist der Kunde ziemlich unzufrieden.","If you read between the lines, the client is pretty unhappy."],
+["das Eis brechen","to break the ice","eine angespannte oder steife Stimmung lockern","to break the ice","n","Kommunikation","Ein kleiner Witz am Anfang hat das Eis gebrochen.","A little joke at the start broke the ice."],
+["sich (Dat) kein Bein ausreißen","to not tear out a leg","sich nicht besonders anstrengen","to not bend over backwards","u","Arbeit","Für so ein kleines Gehalt reiße ich mir kein Bein aus.","I’m not going to bend over backwards for such a small salary."],
+["jdm. ins Wort fallen","to fall into sb’s word","jdn. beim Sprechen unterbrechen","to interrupt sb","n","Kommunikation","Entschuldigung, dass ich Ihnen ins Wort falle, aber das ist wichtig.","Sorry to interrupt you, but this is important."],
+["Nägel mit Köpfen machen","to make nails with heads","etwas richtig und konsequent machen, klar entscheiden","to do the job properly","u","Arbeit","Lass uns Nägel mit Köpfen machen und heute den Termin festlegen.","Let’s do this properly and fix the date today."],
+["auf der Kippe stehen","to stand on the tipping edge","sehr unsicher sein; kann so oder so ausgehen","to hang in the balance","n","Arbeit","Der Auftrag steht noch auf der Kippe.","The contract is still hanging in the balance."],
+["den Wald vor lauter Bäumen nicht sehen","to not see the forest for all the trees","wegen vieler Details das Wesentliche übersehen","to not see the wood for the trees","n","Arbeit","Manchmal sieht man den Wald vor lauter Bäumen nicht – lass uns kurz Pause machen.","Sometimes you can’t see the wood for the trees – let’s take a short break."]
+];
+const REG = {n:'neutral', u:'umgangssprachlich'};
+const IDIOMS = IDIOMS_RAW.map(r => ({de:r[0], literal:r[1], meaning:r[2], en:r[3], register:REG[r[4]]||r[4], theme:r[5], example:r[6], exampleEn:r[7]}));
+
+const VERB_PREPS = [
+['achten','auf + Akk'],['sich ärgern','über + Akk'],['sich auseinandersetzen','mit + Dat'],['sich bedanken','bei + Dat / für + Akk'],
+['sich beschäftigen','mit + Dat'],['sich beschweren','bei + Dat / über + Akk'],['bestehen','aus + Dat / auf + Dat'],['sich bewerben','um + Akk / bei + Dat'],
+['sich beziehen','auf + Akk'],['denken','an + Akk'],['sich eignen','für + Akk'],['sich einsetzen','für + Akk'],['sich entscheiden','für + Akk'],
+['sich erinnern','an + Akk'],['sich freuen','auf + Akk (Zukunft) / über + Akk'],['sich gewöhnen','an + Akk'],['es handelt sich','um + Akk'],
+['hinweisen','auf + Akk'],['sich interessieren','für + Akk'],['sich konzentrieren','auf + Akk'],['sich kümmern','um + Akk'],['leiden','unter + Dat'],
+['sorgen','für + Akk'],['teilnehmen','an + Dat'],['überzeugen','von + Dat'],['sich verlassen','auf + Akk'],['verzichten','auf + Akk'],
+['sich vorbereiten','auf + Akk'],['warten','auf + Akk'],['zweifeln','an + Dat'],['abhängen','von + Dat'],['Angst haben','vor + Dat'],
+['beitragen','zu + Dat'],['führen','zu + Dat'],['gehören','zu + Dat'],['reagieren','auf + Akk'],['sich unterhalten','mit + Dat / über + Akk'],['sich wenden','an + Akk']
+];
+
+/* ---------------- state ---------------- */
+const S = {
+  sample:null, tts:null, dict:null, db:null, uid:null, wordsCol:null,
+  storage:'loading', words:new Map(), aiOff:false,
+  cur:null, ctl:null, rate:1,
+  savedFilter:'alle', savedQuery:'', openIdiom:null, delArm:null,
+  rq:null, rIdx:0, rStats:null, rAgain:{}, rRevealed:false, rDir:'de', chains:{},
+  archTheme:'Alle', genItems:[], dictTarget:null, listening:false
+};
+
+/* ---------------- prompts ---------------- */
+function quickPrompt(q){
+return `German learner's dictionary, quick preview for a B1–B2 learner (native English). Search input: «${q}».
+Choose the German headword: English input → most common German equivalent; misspelled or inflected input → dictionary form; verbs as infinitive with "sich" if the main meaning is normally reflexive; nouns in the singular with definite article.
+Reply with ONLY one compact JSON object:
+{"headword": string, "pos": "Verb"|"Nomen"|"Adjektiv"|"Adverb"|"Präposition"|"Konjunktion"|"Pronomen"|"Partikel"|"Ausdruck", "gender": "der"|"die"|"das"|null, "level": CEFR such as "B1", "ipa": IPA in square brackets, "english": [1-4 short translations], "definition": simple B1 German definition, "definitionEn": English definition, "register": e.g. "neutral", "prepositions": [0-3 {"prep": string, "case": "Akk"|"Dat"|"Gen"|"Nom", "meaning": English, "example": short German phrase, "exampleEn": English}], "examples": [3 {"de": natural German sentence with the forms of the headword wrapped in **double asterisks**, "en": English, "tense": short label}]}
+All German must be correct standard German.`;
+}
+function meaningPrompt(q){
+return `You are an expert German teacher and lexicographer. Write a learner's dictionary entry for an adult learner at level B1–B2 (native language English) whose goal is fluent, natural spoken German at work (consulting, IT, meetings, e-mails) and in daily life.
+
+Search input: «${q}»
+
+Decide the German headword: if the input is English, choose the most common German equivalent; if it is misspelled or inflected, use the dictionary form. Verbs: infinitive, with "sich" if the main meaning is normally reflexive (e.g. "sich bewerben"). Nouns: singular with definite article (e.g. "die Bewerbung"). Fixed multi-word expressions are allowed.
+
+Write the entry as EXACTLY 6 lines. Each line is one complete, compact JSON object written on a single line (no line breaks inside it). No Markdown, no code fences, no other text. Order:
+1. {"part":"head","headword": string,"pos": one of "Verb","Nomen","Adjektiv","Adverb","Präposition","Konjunktion","Pronomen","Partikel","Ausdruck","gender": "der"|"die"|"das"|null,"level": CEFR such as "B1","ipa": IPA in square brackets,"english": [1-4 short translations],"definition": clear definition in simple B1 German,"definitionEn": the same in English,"register": e.g. "neutral","formell","umgangssprachlich","gehoben","fachsprachlich"}
+2. {"part":"usage","usage":[3-4 × {"context": short German label such as "Beruf","Alltag","E-Mail","Meeting","text": 1-2 German sentences on when and how native speakers use it there}]}
+3. {"part":"prep","cases": 2-3 German sentences explaining which cases the word governs or triggers (objects, reflexive pronoun, prepositions, Wechselpräposition logic),"prepositions":[0-5 × {"prep","case": "Akk"|"Dat"|"Gen"|"Nom"|"Akk/Dat","meaning": English,"example": short German phrase or sentence,"exampleEn": English}],"patterns":[2-5 × {"pattern": valency pattern with jdn./jdm./etw. and the case in brackets, e.g. "sich um etw. (Akk) bewerben","meaning": English,"example": German sentence,"exampleEn": English}]}
+4. {"part":"examples","examples":[7 × {"de": natural German sentence,"en": English,"tense": short label such as "Präsens","Perfekt","Präteritum","Konjunktiv II","Passiv","Nebensatz","Imperativ","zu-Infinitiv","Frage"}]} — vary tenses, persons and sentence types; mix workplace and everyday situations
+5. {"part":"more","collocations":[4-6 common collocations],"synonyms":[0-5],"antonyms":[0-3],"wordFamily":[0-6 related words, nouns with article],"mistakes":[2-3 × {"wrong": a typical learner mistake,"right": the correction,"why": short German explanation}],"tip": one memorable German learning tip (mnemonic, pattern or contrast with English)}
+6. {"part":"exercises","exercises":[4 × {"task": German instruction asking the learner to write a NEW sentence of their own with this word; each task targets a different structure (a tense, a preposition/case, a subordinate clause, a polite request or an opinion),"hint": short structural hint,"sample": one model answer}]}
+
+In every German sentence in "patterns[].example" and "examples[].de", wrap the forms of the headword (including separated prefixes and the reflexive pronoun) in **double asterisks**.
+All German must be correct standard German as in Duden; prefer what native speakers actually say.`;
+}
+
+function formsPrompt(q){
+return `You are a German grammar engine with the accuracy of Duden and the Reverso conjugator.
+
+Search input: «${q}»
+
+First decide the German headword exactly as a learner's dictionary would: English input → most common German equivalent; misspelled or inflected input → dictionary form; verbs with "sich" if the main meaning is normally reflexive; nouns in the singular with article.
+Then reply with ONLY one JSON object (no Markdown, no commentary):
+{
+ "headword": string,
+ "kind": "verb" | "noun" | "adjective" | "none",
+ "note": short German note on anything special, or "",
+ "verb": null or {
+   "stammformen": e.g. "bewerben – bewirbt – bewarb – hat beworben",
+   "hilfsverb": "haben" | "sein" | "haben/sein",
+   "typ": "stark" | "schwach" | "gemischt" | "unregelmäßig" | "Modalverb",
+   "trennbar": boolean, "reflexiv": "nein" | "immer" | "optional", "reflexivKasus": "Akk" | "Dat" | null,
+   "partizip1": string, "partizip2": string, "zuInfinitiv": string,
+   "indikativ": {"Präsens": [6], "Präteritum": [6], "Perfekt": [6], "Plusquamperfekt": [6], "Futur I": [6], "Futur II": [6]},
+   "konjunktiv1": {"Präsens": [6], "Perfekt": [6]},
+   "konjunktiv2": {"Präteritum": [6], "Plusquamperfekt": [6], "würde + Infinitiv": [6]},
+   "imperativ": {"du": string, "ihr": string, "Sie": string, "wir": string},
+   "passiv": null or {"Präsens": sentence, "Präteritum": sentence, "Perfekt": sentence, "Modalverb": sentence with a modal verb, "note": string}
+ },
+ "noun": null or {"genus": "der" | "die" | "das", "plural": "die …" or "–", "genitiv": "des …", "nDeklination": boolean,
+   "deklination": {"Nominativ": {"sg": "der …", "pl": "die …"}, "Akkusativ": {"sg": "…", "pl": "…"}, "Dativ": {"sg": "…", "pl": "…"}, "Genitiv": {"sg": "…", "pl": "…"}}, "hinweis": string},
+ "adjective": null or {"positiv": string, "komparativ": string, "superlativ": string (with "am"), "steigerbar": boolean,
+   "deklination": [{"label": "Nom. mask.", "bestimmt": "der … Mann", "unbestimmt": "ein … Mann", "ohne": "… Mann"}, and rows labelled "Akk. mask.", "Dat. fem.", "Nom. neutr.", "Nom. Plural", each with a fitting noun]}
+}
+Each [6] is an array of exactly 6 strings for ich, du, er/sie/es, wir, ihr, sie/Sie — WITHOUT the subject pronoun, but WITH reflexive pronouns and separated prefixes in main-clause word order (e.g. Präsens of "sich anmelden": "melde mich an", "meldest dich an", …; Perfekt: "habe mich angemeldet", …). Imperativ: full forms with "!" (e.g. "Melde dich an!", "Melden Sie sich an!").
+If the auxiliary depends on the meaning, use the most common one and explain in "note". Fill "passiv" only for verbs that can form a passive; otherwise null. Set the unused objects to null. For other parts of speech use kind "none" and explain in "note" what is special (e.g. which case a preposition takes).`;
+}
+function checkPrompt(target, items){
+  const list = items.map((it,i)=>`${i+1}) Task: ${it.task}\n   Answer: ${it.answer}`).join('\n');
+return `You are a precise, encouraging German teacher. A learner at level B1–B2 (native English) wrote sentences to practise «${target}». Check each answer for grammar (word order, cases, endings, verb forms, prepositions), spelling, and whether «${target}» is used correctly and naturally. Ignore a missing final full stop.
+
+${list}
+
+Reply with ONLY JSON:
+{"results":[{"n": number of the item, "verdict": "richtig" | "fast richtig" | "falsch", "corrected": the full corrected sentence (identical to the answer if nothing needs fixing), "explanation": 1-2 short sentences in simple German, "explanationEn": 1 short sentence in English, "natural": a more natural native-speaker version, or "" if the answer is already natural}], "tip": one short encouraging tip in German}`;
+}
+function satzPrompt(text){
+return `You are a German grammar teacher for a B1–B2 learner (native English). Analyse the learner's text:
+«${text}»
+
+Reply with ONLY JSON:
+{"verdict": "richtig" | "fast richtig" | "fehlerhaft",
+ "corrected": the full corrected text with minimal changes,
+ "errors": [{"wrong": the wrong fragment, "right": the corrected fragment, "category": one of "Wortstellung","Kasus","Artikel","Adjektivendung","Präposition","Verbform","Konjugation","Rechtschreibung","Großschreibung","Zeichensetzung","Wortwahl","Stil", "explanation": short German explanation (B1), "explanationEn": short English explanation}],
+ "clauses": [{"text": a clause of the corrected text, "type": "Hauptsatz" | "Nebensatz" | "Fragesatz" | "Imperativsatz" | "Infinitivsatz", "vorfeld": "", "linkeKlammer": "", "mittelfeld": "", "rechteKlammer": "", "nachfeld": ""}],
+ "native": how a native speaker would naturally say it,
+ "tip": one short German tip about the most important rule here}
+Use the topological field model (Feldermodell). Main clause: the finite verb is the linke Klammer, the rest of the verb complex (participle, infinitive, separable prefix) is the rechte Klammer. Subordinate clause: the conjunction or relative pronoun is the linke Klammer, the Vorfeld is empty, and the whole verb complex is the rechte Klammer. Split the corrected text into at most 6 clauses; empty fields are "". If there are no errors, "errors" is [].`;
+}
+function idiomGenPrompt(theme, kind, exclude){
+return `You teach German to a B1–B2 learner (native English) who wants to sound like a native speaker at work and in daily life.
+Give 5 German ${kind} on the theme «${theme}» that native speakers really use today. Do not include any of these: ${exclude}.
+Reply with ONLY JSON: {"items":[{"de": the expression in its citation form (e.g. "jdm. die Daumen drücken"), "literal": literal English translation, "meaning": the meaning in simple German, "en": the closest English equivalent, "register": "neutral" | "umgangssprachlich" | "formell" | "gehoben", "example": a natural German example sentence, "exampleEn": English translation}]}`;
+}
+
+/* ---------------- AI plumbing ---------------- */
+S.ready = null;
+function setAI(ok, code){
+  const n = $('#aiNote');
+  if (ok){ n.hidden = true; return; }
+  n.hidden = false;
+  n.textContent = code === 'not_granted'
+    ? 'Du hast Claude für diese Seite nicht freigegeben. Lade die Seite neu, um beim nächsten Nachschlagen erneut gefragt zu werden. Gespeicherte Wörter, Redewendungen und der Grammatik-Spickzettel funktionieren weiterhin.'
+    : 'Live-Nachschlagen und Korrekturen brauchen Claude und sind in dieser Ansicht nicht verfügbar. Öffne die Seite in Claude. Gespeicherte Wörter, Redewendungen und der Grammatik-Spickzettel funktionieren weiterhin.';
+}
+function parseLoose(t){
+  try { return JSON.parse(t); } catch {}
+  const f = /```(?:json)?\s*([\s\S]*?)```/.exec(t); if (f){ try { return JSON.parse(f[1]); } catch {} }
+  const a = t.search(/[\[{]/), b = Math.max(t.lastIndexOf('}'), t.lastIndexOf(']'));
+  if (a >= 0 && b > a){ try { return JSON.parse(t.slice(a, b+1)); } catch {} }
+  throw {code:'invalid_json'};
+}
+async function askJSON(prompt, {tier='default', cache, signal, onLen}={}){
+  await S.ready;
+  if (!S.sample || S.aiOff) throw {code:'no_ai'};
+  const opts = { modelTier: tier };
+  if (signal) opts.signal = signal;
+  if (cache !== undefined) opts.cache = cache;
+  if (onLen) opts.onText = ({text}) => onLen(text.length);
+  try {
+    if (typeof S.sample.json === 'function') return await S.sample.json(prompt, opts);
+    const r = await S.sample(prompt, opts); return parseLoose(r.text);
+  } catch (e){
+    if (['not_granted','sampling_disabled','not_declared','capability_disabled','capability_removed'].includes(e?.code)){ S.aiOff = true; setAI(false, e.code); }
+    throw e;
+  }
+}
+async function streamParts(prompt, {signal, onPart}={}){
+  await S.ready;
+  if (!S.sample || S.aiOff) throw {code:'no_ai'};
+  let pending = '', count = 0;
+  const handle = line => {
+    line = line.trim().replace(/^```(?:json)?/, '').replace(/```$/, '').trim().replace(/,$/, '');
+    if (!line.startsWith('{')) return;
+    let o; try { o = JSON.parse(line); } catch { return; }
+    count++; onPart(o);
+  };
+  try {
+    const r = await S.sample(prompt, { modelTier:'default', signal, onText: ({delta}) => {
+      const lines = (pending + delta).split('\n'); pending = lines.pop(); lines.forEach(handle);
+    }});
+    handle(pending); pending = '';
+    if (!count){ onPart(parseLoose(r.text)); }
+  } catch (e){
+    if (['not_granted','sampling_disabled','not_declared','capability_disabled','capability_removed'].includes(e?.code)){ S.aiOff = true; setAI(false, e.code); }
+    throw e;
+  }
+}
+
+function errText(e){
+  switch (e?.code){
+    case 'no_ai': return 'Claude ist in dieser Ansicht nicht verfügbar.';
+    case 'not_granted': return 'Claude ist für diese Seite nicht freigegeben.';
+    case 'sampling_disabled': return 'Claude ist für dieses Konto gerade nicht verfügbar.';
+    case 'rate_limited': return 'Zu viele Anfragen auf einmal oder dein Nutzungslimit ist erreicht. Warte kurz und versuch es dann noch einmal.';
+    case 'session_expired': return 'Deine Sitzung ist abgelaufen. Bitte melde dich erneut an.';
+    case 'refused': return 'Diese Anfrage wurde nicht beantwortet. Formuliere sie anders.';
+    case 'invalid_json': case 'empty_completion': return 'Die Antwort kam unvollständig an. Bitte noch einmal versuchen.';
+    case 'prompt_too_large': return 'Der Text ist zu lang. Kürze ihn bitte.';
+    case 'cancelled': return 'Abgebrochen.';
+    default: return 'Die Verbindung wurde unterbrochen. Bitte noch einmal versuchen.';
+  }
+}
+
+/* ---------------- speech ---------------- */
+function speak(text){
+  if (!S.tts) return;
+  S.tts.speak(plain(text).slice(0,2000), {language:'de', rate:S.rate}).catch(e => {
+    if (e?.code === 'not_granted'){ document.body.classList.remove('has-tts'); }
+    else if (e?.code === 'busy') toast('Beende zuerst das Diktieren.');
+  });
+}
+function setPartial(t){ const p=$('#partial'); if (t){ p.textContent='Ich höre: '+t; p.hidden=false; } else p.hidden=true; }
+function setupDictation(d){
+  d.onFinal(({text}) => {
+    const t = S.dictTarget && document.getElementById(S.dictTarget);
+    if (t && text && text.trim()){ t.value = (t.value.trim() ? t.value.trimEnd()+' ' : '') + text.trim(); }
+    setPartial('');
+  });
+  d.onPartial(({text}) => setPartial(text));
+  d.onState(({state}) => { S.listening = state === 'listening'; paintMics(); if (!S.listening) setPartial(''); });
+}
+function paintMics(){ $$('[data-mic]').forEach(b => { const on = S.listening && b.dataset.mic === S.dictTarget; b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on)); }); }
+function micClick(btn){
+  const d = S.dict; if (!d) return;
+  const target = btn.dataset.mic;
+  if (S.listening && S.dictTarget === target){ d.stop().catch(()=>{}); return; }
+  if (S.listening){ S.dictTarget = target; paintMics(); return; }
+  S.dictTarget = target;
+  d.start().catch(e => {
+    if (e?.code === 'not_granted'){ document.body.classList.remove('has-mic'); toast('Mikrofon nicht freigegeben – du kannst weiter tippen.'); }
+  });
+  paintMics();
+}
+
+/* ---------------- storage ---------------- */
+function setStoreNote(t){ const n=$('#storeNote'); n.textContent=t; n.hidden=!t; }
+function useLocalStore(){
+  S.storage = 'local';
+  S.words = new Map(Object.entries(LS.get('ww.words', {})));
+  refreshWordViews();
+}
+function persistLocal(){ LS.set('ww.words', Object.fromEntries(S.words)); }
+function subscribeWords(){
+  S.storage = 'db';
+  S.wordsCol = S.db.doc(`data/users/${S.uid}/lib`).collection('words');
+  const timer = setTimeout(() => setStoreNote('Deine gespeicherten Wörter werden noch geladen – die Verbindung ist gerade langsam.'), 10000);
+  S.wordsCol.onSnapshot(snap => {
+    if (!snap.metadata.fromCache){ clearTimeout(timer); setStoreNote(''); }
+    const m = new Map();
+    snap.docs.forEach(d => { const v = d.data(); if (v) m.set(d.id, {...v, id:d.id}); });
+    S.words = m; refreshWordViews();
+  }, err => {
+    clearTimeout(timer);
+    setStoreNote('Gespeicherte Wörter konnten nicht geladen werden. Neue Wörter werden vorerst nur in diesem Browser gespeichert.');
+    useLocalStore();
+  });
+}
+function chain(id, fn){ const p = (S.chains[id] || Promise.resolve()).catch(()=>{}).then(fn); S.chains[id] = p; return p; }
+function putWord(rec){
+  rec = clean(rec);
+  if (S.storage === 'db') return chain(rec.id, () => S.wordsCol.doc(rec.id).set(rec));
+  S.words.set(rec.id, rec); persistLocal(); refreshWordViews(); return Promise.resolve();
+}
+function patchWord(id, patch){
+  patch = clean(patch);
+  if (S.storage === 'db') return chain(id, () => S.wordsCol.doc(id).update(patch));
+  const r = S.words.get(id); if (r){ Object.assign(r, patch); persistLocal(); refreshWordViews(); }
+  return Promise.resolve();
+}
+function removeWord(id){
+  if (S.storage === 'db') return chain(id, () => S.wordsCol.doc(id).delete());
+  S.words.delete(id); persistLocal(); refreshWordViews(); return Promise.resolve();
+}
+function writeErr(e){
+  if (e?.code === 'quota_exceeded') toast('Speicher voll – lösche ein paar alte Einträge.');
+  else if (e?.code === 'invalid_argument') toast('Du hast keine Schreibrechte für diese Seite.');
+  else toast('Speichern fehlgeschlagen. Bitte noch einmal versuchen.');
+}
+function newRecord(base){ return Object.assign({ addedAt:new Date().toISOString(), box:0, due:today(), reviews:0, correct:0, last:null }, base); }
+
+/* ---------------- cache & recents ---------------- */
+const ckey = s => slug(normHW(s));
+function cacheGet(k){ const c = LS.get('ww.cache', {}); return c[ckey(k)] || null; }
+function cachePut(keys, entry, forms){
+  const c = LS.get('ww.cache', {});
+  keys.forEach(k => { c[ckey(k)] = {entry, forms, t:Date.now()}; });
+  const all = Object.keys(c).sort((a,b)=>c[b].t-c[a].t); all.slice(60).forEach(x=>delete c[x]);
+  LS.set('ww.cache', c);
+}
+function cacheCol(){ return (S.storage === 'db' && S.db && S.uid) ? S.db.doc(`data/users/${S.uid}/lib`).collection('cache') : null; }
+const within = (p, ms, fallback=null) => Promise.race([p, new Promise(r => setTimeout(() => r(fallback), ms))]);
+async function remoteCacheGet(k){
+  await within(S.ready, 1500);
+  const col = cacheCol(); if (!col) return null;
+  try {
+    const snap = await within(col.doc('c-'+ckey(k)).get(), 2500);
+    const v = snap && snap.exists ? snap.data() : null;
+    return v && v.entry && v.entry.headword ? v : null;
+  } catch { return null; }
+}
+function remoteCachePut(keys, entry, forms){
+  const col = cacheCol(); if (!col) return;
+  const data = clean({entry, forms: forms || null, t: Date.now()});
+  [...new Set(keys.map(k => 'c-'+ckey(k)))].forEach(id => chain('cache:'+id, () => col.doc(id).set(data)).catch(()=>{}));
+}
+
+function addRecent(q){ let r = LS.get('ww.recent', []).filter(x => x.toLowerCase() !== q.toLowerCase()); r.unshift(q); LS.set('ww.recent', r.slice(0,8)); renderRecent(); }
+function renderRecent(){
+  const r = LS.get('ww.recent', []);
+  $('#recent').innerHTML = r.length ? '<span class="lbl">Zuletzt:</span>' + r.map(x=>`<button class="chip soft" data-search="${esc(x)}">${esc(x)}</button>`).join('') : '';
+}
+function renderSuggest(){
+  const pick = [...SUGGEST].sort(()=>Math.random()-.5).slice(0,8);
+  $('#suggest').innerHTML = '<span class="lbl">Ausprobieren:</span>' + pick.map(x=>`<button class="chip" data-search="${esc(x)}">${esc(x)}</button>`).join('');
+}
+
+/* ---------------- dictionary ---------------- */
+function findSaved(q){
+  const n = normHW(q);
+  for (const w of S.words.values()) if (w.type === 'word' && normHW(w.headword) === n) return w;
+  return null;
+}
+async function lookup(raw, {force=false}={}){
+  const q = String(raw||'').trim().replace(/\s+/g,' ').slice(0,80);
+  if (!q) return;
+  if (location.hash !== '#woerterbuch') location.hash = '#woerterbuch';
+  $('#q').value = q;
+  addRecent(q);
+  S.ctl?.abort(); stopTicker();
+  const ctl = S.ctl = new AbortController();
+  const live = () => ctl === S.ctl;
+  if (!force){
+    const saved = findSaved(q);
+    if (saved){ showEntry(saved.entry, saved.forms, {formsState: saved.forms ? 'done' : 'none'}); return; }
+    const c = cacheGet(q);
+    if (c){ showEntry(c.entry, c.forms, {formsState: c.forms ? 'done' : 'none'}); return; }
+    renderLoading(q, true);
+    const rc = await remoteCacheGet(q);
+    if (!live()) return;
+    if (rc){ cachePut([q, rc.entry.headword], rc.entry, rc.forms); showEntry(rc.entry, rc.forms, {formsState: rc.forms ? 'done' : 'none'}); return; }
+  }
+  const run = { ctl, q, entry:{}, parts:new Set(), forms:null, formsErr:null, refetched:false, quick:false, done:false, cached:false };
+  const SECTIONS = ['usage','prep','examples','more','ueb'];
+  const pendingSet = () => new Set(run.done ? [] : SECTIONS.filter(k => !run.parts.has(k)));
+  const render = (extra={}) => {
+    if (!live()) return;
+    showEntry(run.entry, run.forms, { formsState: run.forms ? 'done' : run.formsErr ? 'error' : 'loading', formsMsg: run.formsErr ? errText(run.formsErr) : '', pending: pendingSet(), run, ...extra });
+  };
+  const maybeFinish = () => {
+    if (!run.done || !run.forms || run.cached || !live()) return;
+    run.cached = true;
+    const keys = [q, run.entry.headword];
+    cachePut(keys, run.entry, run.forms); remoteCachePut(keys, run.entry, run.forms);
+    const id = wordId(run.entry.headword), w = S.words.get(id);
+    if (w && !w.forms) patchWord(id, {forms: run.forms}).catch(()=>{});
+  };
+  const afterForms = () => {
+    if (!live()) return;
+    const hw = run.parts.has('head') ? run.entry.headword : null;
+    if (hw && run.forms?.headword && normHW(run.forms.headword) !== normHW(hw) && !run.refetched){
+      run.refetched = true; run.forms = null; startForms(plain(hw));
+      if (S.cur?.run === run) setForms(null, 'loading');
+      return;
+    }
+    if (S.cur?.run === run && run.forms) setForms(run.forms, 'done');
+    maybeFinish();
+  };
+  const startForms = word => askJSON(formsPrompt(word), {signal: ctl.signal})
+    .then(f => { if (!live()) return; run.forms = (f && typeof f === 'object') ? f : null; run.formsErr = run.forms ? null : {code:'invalid_json'}; if (run.forms) afterForms(); else if (S.cur?.run === run) setForms(null, 'error', errText(run.formsErr)); })
+    .catch(e => { if (!live() || e?.code === 'cancelled') return; run.formsErr = e; if (S.cur?.run === run) setForms(null, 'error', errText(e)); });
+
+  renderLoading(q); startTicker();
+  startForms(q);
+  askJSON(quickPrompt(q), {tier:'quick', signal: ctl.signal}).then(h => {
+    if (!live() || run.parts.has('head') || !h || !h.headword) return;
+    run.entry = {...h}; run.quick = true; render();
+  }).catch(() => {});
+
+  const PART = {usage:'usage', prep:'prep', examples:'examples', more:'more', exercises:'ueb'};
+  try {
+    await streamParts(meaningPrompt(q), { signal: ctl.signal, onPart: p => {
+      if (!live() || !p || typeof p !== 'object') return;
+      const body = {...p}; const part = body.part; delete body.part;
+      if (part === 'head'){
+        if (run.quick && normHW(body.headword) !== normHW(run.entry.headword)) run.entry = {};
+        Object.assign(run.entry, body); run.parts.add('head');
+        if (run.forms) afterForms();
+      } else if (PART[part]){
+        Object.assign(run.entry, body); run.parts.add(PART[part]);
+      } else if (!part && body.headword){
+        run.entry = body; run.parts.add('head'); SECTIONS.forEach(k => run.parts.add(k));
+      } else return;
+      render();
+    }});
+  } catch (e){
+    if (!live()) return;
+    stopTicker();
+    if (!run.entry.headword){ renderLookupError(e, q); ctl.abort(); return; }
+    run.done = true;
+    render({ liveError: e?.code === 'cancelled' ? 'Abgebrochen – der Eintrag ist unvollständig.' : errText(e) + ' Der Eintrag ist unvollständig.' });
+    return;
+  }
+  if (!live()) return;
+  stopTicker();
+  if (!run.entry.headword){ renderLookupError({code:'invalid_json'}, q); ctl.abort(); return; }
+  run.done = true;
+  render();
+  if (run.forms) afterForms();
+}
+function startTicker(){
+  stopTicker(); const t0 = S.t0 = Date.now();
+  S.ticker = setInterval(() => { const s = Math.round((Date.now()-t0)/1000); $$('.secs').forEach(el => el.textContent = s + ' s'); }, 1000);
+}
+function stopTicker(){ S.t0 = 0; if (S.ticker){ clearInterval(S.ticker); S.ticker = null; } }
+async function retryForms(){
+  const c = S.cur; if (!c?.entry) return;
+  const entry = c.entry;
+  setForms(null, 'loading');
+  try {
+    const f = await askJSON(formsPrompt(plain(entry.headword)), {cache:false});
+    if (S.cur?.entry !== entry) return;
+    setForms(f, 'done');
+    const keys = [entry.headword]; cachePut(keys, entry, f); remoteCachePut(keys, entry, f);
+    const id = wordId(entry.headword); if (S.words.has(id)) patchWord(id, {forms:f}).catch(()=>{});
+  } catch (e){ if (S.cur?.entry === entry) setForms(null, 'error', errText(e)); }
+}
+function renderLoading(q, memOnly){
+  $('#result').innerHTML = memOnly
+    ? `<div class="panel"><p class="muted">Suche „${esc(q)}“ in deinen bisherigen Einträgen<span class="dots"></span></p></div>`
+    : `<div class="panel loading" aria-busy="true">
+    <div class="bar"><strong>Claude schlägt „${esc(q)}“ nach<span class="dots"></span></strong><span class="muted secs">0 s</span>
+      <button class="btn small" data-action="stop-lookup">Stopp</button></div>
+    <p class="muted">Die Kurzfassung erscheint in wenigen Sekunden, danach baut sich der vollständige Eintrag Abschnitt für Abschnitt auf. Einmal nachgeschlagene Wörter öffnen sich danach sofort.</p>
+    <div class="skeleton"><i style="width:40%;height:34px"></i><i style="width:70%"></i><i style="width:85%"></i><i style="width:60%"></i></div>
+  </div>`;
+}
+function renderLookupError(e, q){
+  if (e?.code === 'cancelled'){ $('#result').innerHTML = `<div class="panel"><p class="muted">Suche abgebrochen.</p></div>`; return; }
+  $('#result').innerHTML = `<div class="panel" style="display:grid;gap:10px"><p><strong>„${esc(q)}“ konnte nicht nachgeschlagen werden.</strong> ${esc(errText(e))}</p>
+    <div class="row"><button class="btn primary" data-action="retry-lookup" data-q="${esc(q)}">Noch einmal versuchen</button></div></div>`;
+}
+function showEntry(entry, forms, opts={}){
+  const same = S.cur?.entry && entry && normHW(S.cur.entry.headword||'') === normHW(entry.headword||'');
+  const keepTa = {}, keepFb = {};
+  if (same){ $$('#result textarea').forEach(t => { if (t.value) keepTa[t.id] = t.value; }); $$('#result .fb').forEach(f => { if (f.innerHTML) keepFb[f.id] = f.innerHTML; }); }
+  S.cur = { entry, forms: forms || null, formsState: forms ? 'done' : (opts.formsState || 'none'), formsMsg: opts.formsMsg || '', demo: !!opts.demo, run: opts.run || null, pending: opts.pending || new Set() };
+  $('#result').innerHTML = entryHTML(entry, opts);
+  Object.entries(keepTa).forEach(([id,v]) => { const t = document.getElementById(id); if (t) t.value = v; });
+  Object.entries(keepFb).forEach(([id,v]) => { const f = document.getElementById(id); if (f) f.innerHTML = v; });
+  renderFormsSlot();
+  updateSaveButtons();
+}
+
+function setForms(f, state, msg=''){
+  if (!S.cur) return;
+  S.cur.forms = f; S.cur.formsState = state; S.cur.formsMsg = msg;
+  renderFormsSlot();
+}
+function formsTitle(e, f){
+  const k = f?.kind || ({Verb:'verb', Nomen:'noun', Adjektiv:'adjective'})[e.pos];
+  return k === 'verb' ? 'Konjugation' : k === 'noun' ? 'Deklination' : k === 'adjective' ? 'Steigerung & Deklination' : 'Formen';
+}
+function renderFormsSlot(){
+  const slot = $('#formsSlot'); if (!slot || !S.cur) return;
+  const {entry, forms, formsState, formsMsg} = S.cur;
+  const h = $('#formsTitle'); if (h) h.textContent = formsTitle(entry, forms);
+  if (formsState === 'loading') slot.innerHTML = `<div class="skeleton" aria-busy="true"><p class="muted">Tabellen werden erstellt<span class="dots"></span></p><i style="width:50%"></i><i style="width:90%;height:90px"></i><i style="width:90%;height:90px"></i></div>`;
+  else if (formsState === 'error') slot.innerHTML = `<p>${esc(formsMsg || 'Die Formen konnten nicht geladen werden.')}</p><div><button class="btn" data-action="retry-forms">Formen neu laden</button></div>`;
+  else if (formsState === 'none' || !forms) slot.innerHTML = `<p class="muted">Für diesen Eintrag sind keine Formen gespeichert.</p><div><button class="btn" data-action="retry-forms">Formen laden</button></div>`;
+  else slot.innerHTML = formsHTML(forms);
+}
+function tenseCard(name, list){
+  const L = arr(list);
+  return `<div class="tcard"><h5>${esc(name)}</h5><table><tbody>${PRON.map((p,i)=>`<tr><th scope="row">${p}</th><td>${esc(L[i] ?? '–')}</td></tr>`).join('')}</tbody></table></div>`;
+}
+function groupHTML(title, obj, order){
+  if (!obj || typeof obj !== 'object') return '';
+  const keys = order.filter(k => obj[k]).concat(Object.keys(obj).filter(k => !order.includes(k)));
+  if (!keys.length) return '';
+  return `<div class="fgroup"><h4>${title}</h4><div class="tgrid">${keys.map(k=>tenseCard(k, obj[k])).join('')}</div></div>`;
+}
+function formsHTML(f){
+  const note = f.note ? `<p class="tip">${esc(f.note)}</p>` : '';
+  if (f.kind === 'verb' && f.verb){
+    const v = f.verb;
+    const meta = [v.typ && `<span class="chip">${esc(v.typ)}</span>`,
+      v.hilfsverb && `<span class="chip">Hilfsverb: ${esc(v.hilfsverb)}</span>`,
+      `<span class="chip">${v.trennbar ? 'trennbar' : 'nicht trennbar'}</span>`,
+      v.reflexiv && v.reflexiv !== 'nein' && `<span class="chip">reflexiv${v.reflexivKasus ? ' <span class="case case-'+esc(v.reflexivKasus)+'">'+esc(v.reflexivKasus)+'</span>' : ''}${v.reflexiv==='optional'?' (optional)':''}</span>`
+    ].filter(Boolean).join('');
+    const imp = v.imperativ || {};
+    const impCard = `<div class="tcard"><h5>Imperativ</h5><table><tbody>${['du','ihr','Sie','wir'].map(k=>`<tr><th scope="row">${k}</th><td>${esc(imp[k] ?? '–')} ${imp[k] ? sayBtn(imp[k]) : ''}</td></tr>`).join('')}</tbody></table></div>`;
+    const infCard = `<div class="tcard"><h5>Infinitiv &amp; Partizip</h5><table><tbody>
+      <tr><th scope="row">zu-Inf.</th><td>${esc(v.zuInfinitiv||'–')}</td></tr>
+      <tr><th scope="row">Partizip I</th><td>${esc(v.partizip1||'–')}</td></tr>
+      <tr><th scope="row">Partizip II</th><td>${esc(v.partizip2||'–')}</td></tr></tbody></table></div>`;
+    let pas = '';
+    if (v.passiv && typeof v.passiv === 'object'){
+      const P = v.passiv;
+      pas = `<div class="fgroup"><h4>Passiv</h4><div class="tcard"><table><tbody>${['Präsens','Präteritum','Perfekt','Modalverb'].filter(k=>P[k]).map(k=>`<tr><th scope="row" style="width:110px">${k}</th><td>${esc(P[k])}</td></tr>`).join('')}</tbody></table></div>${P.note ? `<p class="muted">${esc(P.note)}</p>` : ''}</div>`;
+    }
+    return `<div class="vmeta">${v.stammformen ? `<div class="stamm">${esc(v.stammformen)} ${sayBtn(v.stammformen.replace(/–/g,','))}</div>` : ''}${meta}</div>
+      ${note}
+      ${groupHTML('Indikativ', v.indikativ, ['Präsens','Präteritum','Perfekt','Plusquamperfekt','Futur I','Futur II'])}
+      ${groupHTML('Konjunktiv II', v.konjunktiv2, ['Präteritum','würde + Infinitiv','Plusquamperfekt'])}
+      ${groupHTML('Konjunktiv I', v.konjunktiv1, ['Präsens','Perfekt'])}
+      <div class="fgroup"><h4>Imperativ &amp; Infinite Formen</h4><div class="tgrid">${impCard}${infCard}</div></div>
+      ${pas}`;
+  }
+  if (f.kind === 'noun' && f.noun){
+    const n = f.noun, D = n.deklination || {};
+    const g = (n.genus||'').toLowerCase();
+    return `<div class="vmeta">
+        ${g ? `<span class="chip"><span class="art art-${esc(g)}">${esc(g)}</span>&nbsp;${g==='der'?'maskulin':g==='die'?'feminin':'neutral'}</span>` : ''}
+        ${n.plural ? `<span class="chip">Plural: ${esc(n.plural)}</span>` : ''}
+        ${n.genitiv ? `<span class="chip">Genitiv: ${esc(n.genitiv)}</span>` : ''}
+        ${n.nDeklination ? `<span class="chip" style="background:var(--mark);color:var(--mark-ink)">n-Deklination</span>` : ''}
+      </div>${note}
+      <div class="tbl-wrap"><table class="decl"><thead><tr><th scope="col">Kasus</th><th scope="col">Singular</th><th scope="col">Plural</th></tr></thead><tbody>
+      ${['Nominativ','Akkusativ','Dativ','Genitiv'].map(k=>`<tr><th scope="row">${k}</th><td>${esc(D[k]?.sg ?? '–')}</td><td>${esc(D[k]?.pl ?? '–')}</td></tr>`).join('')}
+      </tbody></table></div>${n.hinweis ? `<p class="muted">${esc(n.hinweis)}</p>` : ''}`;
+  }
+  if (f.kind === 'adjective' && f.adjective){
+    const a = f.adjective;
+    return `<div class="vmeta"><div class="stamm">${esc(a.positiv||'')} → ${esc(a.komparativ||'–')} → ${esc(a.superlativ||'–')}</div>
+      ${a.steigerbar === false ? '<span class="chip">nicht steigerbar</span>' : ''}</div>${note}
+      <div class="tbl-wrap"><table class="decl"><thead><tr><th scope="col"></th><th scope="col">nach der/die/das</th><th scope="col">nach ein/kein/mein</th><th scope="col">ohne Artikel</th></tr></thead><tbody>
+      ${arr(a.deklination).map(r=>`<tr><th scope="row">${esc(r.label)}</th><td>${esc(r.bestimmt)}</td><td>${esc(r.unbestimmt)}</td><td>${esc(r.ohne)}</td></tr>`).join('')}
+      </tbody></table></div>`;
+  }
+  return `<p class="muted">Diese Wortart wird nicht konjugiert oder dekliniert.</p>${note}`;
+}
+function searchable(s){ return plain(s).replace(/\s*\(.*?\)\s*/g,' ').trim(); }
+function entryHTML(e, opts){
+  const g = (e.gender||'').toLowerCase();
+  const chips = [e.pos && `<span class="chip">${esc(e.pos)}</span>`, e.level && `<span class="chip">${esc(e.level)}</span>`, e.register && `<span class="chip soft">${esc(e.register)}</span>`, e.ipa && `<span class="ipa">${esc(e.ipa)}</span>`].filter(Boolean).join('');
+  const usage = arr(e.usage).map(u=>`<div class="ucard"><b>${esc(u.context)}</b><p>${esc(u.text)}</p></div>`).join('');
+  const patterns = arr(e.patterns).map(p=>`<tr><td class="pat">${caseChips(p.pattern)}</td><td>${esc(p.meaning)}</td><td><div class="line" style="display:flex;gap:8px"><span class="ex-de">${marks(p.example)}</span>${sayBtn(p.example)}</div><div class="ex-en">${esc(p.exampleEn)}</div></td></tr>`).join('');
+  const preps = arr(e.prepositions).map(p=>`<div class="prep"><div class="p">${esc(p.prep)} ${String(p.case||'').split('/').map(c=>`<span class="case case-${esc(c.trim())}">${esc(c.trim())}</span>`).join(' ')}</div><span class="muted">${esc(p.meaning)}</span><span class="ex-de">${esc(p.example)}</span><span class="ex-en">${esc(p.exampleEn)}</span></div>`).join('');
+  const examples = arr(e.examples).map(x=>`<li><span class="tense">${esc(x.tense||'')}</span><div><div class="line"><span class="ex-de">${marks(x.de)}</span>${sayBtn(x.de)}</div><div class="ex-en">${esc(x.en)}</div></div></li>`).join('');
+  const cloud = (title, list, link) => arr(list).length ? `<div class="cloud"><h4>${title}</h4><div class="chips">${arr(list).map(x=> link ? `<button class="chip" data-search="${esc(searchable(x))}">${esc(x)}</button>` : `<span class="chip soft">${esc(x)}</span>`).join('')}</div></div>` : '';
+  const mistakes = arr(e.mistakes).map(m=>`<div class="mistake"><div><span class="wr">${esc(m.wrong)}</span></div><div class="rt">${esc(m.right)}</div><div class="muted">${esc(m.why)}</div></div>`).join('');
+  const tasks = arr(e.exercises).slice(0,4).map((t,i)=>`<li class="task">
+     <p class="task-q">${esc(t.task)}</p>${t.hint ? `<p class="hint">Hilfe: ${esc(t.hint)}</p>` : ''}
+     <div class="answer-row"><label for="ex-${i}" class="sr">Deine Antwort ${i+1}</label><textarea id="ex-${i}" rows="2" placeholder="Dein Satz …"></textarea>${micBtn('ex-'+i)}</div>
+     <div class="fb" id="fb-${i}"></div>
+     ${t.sample ? `<details class="sample"><summary>Musterlösung zeigen</summary><p>${esc(t.sample)} ${sayBtn(t.sample)}</p></details>` : ''}
+   </li>`).join('');
+  const P = opts.pending || new Set();
+  const ph = (id, title) => `<section class="sec" id="${id}"><h3>${title}</h3><div class="skeleton" aria-busy="true"><p class="muted">wird gerade geschrieben<span class="dots"></span></p><i style="width:85%"></i><i style="width:65%"></i></div></section>`;
+  const more = cloud('Kollokationen', e.collocations, false) + cloud('Synonyme', e.synonyms, true) + cloud('Gegenteil', e.antonyms, true) + cloud('Wortfamilie', e.wordFamily, true);
+  const status = P.size
+    ? `<p class="note" style="border-left-color:var(--accent)">Kurzfassung steht – Claude schreibt den vollständigen Eintrag<span class="dots"></span> <span class="muted secs">${S.t0 ? Math.round((Date.now()-S.t0)/1000)+' s' : ''}</span> <button class="btn small" data-action="stop-lookup">Stopp</button></p>`
+    : opts.liveError ? `<p class="note">${esc(opts.liveError)} <button class="btn small" data-action="refresh-cur">Vollständig neu laden</button></p>` : '';
+  return `<article class="entry">
+   <div class="entry-head ${g ? 'g-'+esc(g) : ''}">
+     ${opts.demo ? '<p class="eyebrow">Beispiel-Eintrag · Such oben nach einem beliebigen Wort</p>' : ''}
+     <div class="hw-row"><h2 class="hw">${headwordHTML(e.headword, e.gender)}</h2>${sayBtn(e.headword, 'Aussprache anhören')}</div>
+     <div class="chips">${chips}</div>
+     ${arr(e.english).length ? `<p class="en-line">${arr(e.english).map(esc).join(' · ')}</p>` : ''}
+     ${e.definition ? `<p class="def">${esc(e.definition)}</p>` : ''}
+     ${e.definitionEn ? `<p class="def-en">${esc(e.definitionEn)}</p>` : ''}
+     <div class="head-actions"><button class="btn primary" data-action="save-cur" id="saveCur">In „Meine Wörter“ speichern</button>
+     ${opts.demo || P.size ? '' : `<button class="btn ghost" data-action="refresh-cur">Neu erstellen</button>`}</div>
+   </div>
+   ${status}
+   <nav class="jump" aria-label="Abschnitte">
+     <button class="chip soft" data-jump="sec-use">Gebrauch</button><button class="chip soft" data-jump="sec-forms">Formen</button>
+     <button class="chip soft" data-jump="sec-prep">Präpositionen &amp; Kasus</button><button class="chip soft" data-jump="sec-ex">Beispiele</button>
+     <button class="chip soft" data-jump="sec-more">Wortfeld &amp; Fehler</button><button class="chip soft" data-jump="sec-ueb">Übung</button>
+   </nav>
+   ${usage ? `<section class="sec" id="sec-use"><h3>Wo und wie man es benutzt</h3><div class="grid-2">${usage}</div></section>` : P.has('usage') ? ph('sec-use','Wo und wie man es benutzt') : ''}
+   <section class="sec" id="sec-forms"><h3><span id="formsTitle">${formsTitle(e, null)}</span><small>wie im Konjugator, alle Personen und Zeiten</small></h3><div id="formsSlot" style="display:grid;gap:16px"></div></section>
+   ${(e.cases || preps || patterns) ? `<section class="sec" id="sec-prep"><h3>Präpositionen, Satzmuster &amp; Kasus</h3>
+     ${e.cases ? `<p class="cases-text">${caseChips(e.cases)}</p>` : ''}
+     ${preps ? `<div class="preps">${preps}</div>` : ''}
+     ${patterns ? `<div class="tbl-wrap"><table class="ptable"><thead><tr><th scope="col">Muster</th><th scope="col">Bedeutung</th><th scope="col">Beispiel</th></tr></thead><tbody>${patterns}</tbody></table></div>` : ''}
+     ${P.has('prep') ? '<p class="muted">Satzmuster und Kasus-Erklärung folgen<span class="dots"></span></p>' : ''}
+   </section>` : P.has('prep') ? ph('sec-prep','Präpositionen, Satzmuster &amp; Kasus') : ''}
+   ${examples ? `<section class="sec" id="sec-ex"><h3>Beispiele<small>verschiedene Zeiten und Satztypen</small></h3><ul class="exlist">${examples}</ul>${P.has('examples') ? '<p class="muted">Weitere Beispiele folgen<span class="dots"></span></p>' : ''}</section>` : P.has('examples') ? ph('sec-ex','Beispiele') : ''}
+   ${(more || mistakes || e.tip) ? `<section class="sec" id="sec-more"><h3>Wortfeld, typische Fehler &amp; Merktipp</h3>
+     <div class="grid-2">${more}</div>
+     ${mistakes ? `<div><h4 style="font-size:15px;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;font-family:var(--font-body);margin-bottom:4px">Typische Fehler</h4>${mistakes}</div>` : ''}
+     ${e.tip ? `<p class="tip"><strong>Merktipp:</strong> ${esc(e.tip)}</p>` : ''}
+   </section>` : P.has('more') ? ph('sec-more','Wortfeld, typische Fehler &amp; Merktipp') : ''}
+   ${P.has('ueb') ? ph('sec-ueb','Übung: Bilde neue Sätze') : `<section class="sec" id="sec-ueb"><h3>Übung: Bilde neue Sätze<small>schreiben oder sprechen, dann prüfen lassen</small></h3>
+     <ol class="tasks">${tasks}
+       <li class="task"><p class="task-q">Freier Satz: Schreib etwas über dein Leben oder deine Arbeit mit „${esc(plain(e.headword))}“.</p>
+       <div class="answer-row"><label for="ex-free" class="sr">Freier Satz</label><textarea id="ex-free" rows="2" placeholder="Dein Satz …"></textarea>${micBtn('ex-free')}</div><div class="fb" id="fb-free"></div></li>
+     </ol>
+     <div class="row"><button class="btn primary" data-action="check-ex" id="checkExBtn">Meine Sätze prüfen</button><span class="status" id="exStatus"></span></div>
+   </section>`}
+  </article>`;
+}
+function feedbackHTML(r, answer){
+  const corr = r.corrected || answer;
+  const same = plain(corr).trim().replace(/[.!?]$/,'') === plain(answer).trim().replace(/[.!?]$/,'');
+  const d = diffWords(answer, corr);
+  return `<div class="fbbox">${verdictPill(r.verdict)}
+    ${same ? '' : `<p class="corr">${d.b} ${sayBtn(corr)}</p>`}
+    ${r.explanation ? `<p>${esc(r.explanation)}</p>` : ''}${r.explanationEn ? `<p class="muted">${esc(r.explanationEn)}</p>` : ''}
+    ${r.natural ? `<p><strong>So klingt es natürlicher:</strong> <span class="ex-de">${esc(r.natural)}</span> ${sayBtn(r.natural)}</p>` : ''}</div>`;
+}
+async function checkExercises(btn){
+  const e = S.cur?.entry; if (!e) return;
+  const items = [];
+  arr(e.exercises).slice(0,4).forEach((t,i) => { const v = $('#ex-'+i)?.value.trim(); if (v) items.push({fb:'fb-'+i, task:t.task, answer:v}); });
+  const free = $('#ex-free')?.value.trim(); if (free) items.push({fb:'fb-free', task:`Freier Satz mit „${plain(e.headword)}“`, answer:free});
+  const st = $('#exStatus');
+  if (!items.length){ st.textContent = 'Schreib zuerst mindestens einen Satz.'; return; }
+  btn.disabled = true; st.innerHTML = 'Claude prüft deine Sätze<span class="dots"></span>';
+  try {
+    const r = await askJSON(checkPrompt(plain(e.headword), items));
+    if (S.cur?.entry !== e) return;
+    arr(r?.results).forEach((res, k) => { const it = items[(Number(res.n)||k+1)-1]; if (it){ const el = document.getElementById(it.fb); if (el) el.innerHTML = feedbackHTML(res, it.answer); } });
+    st.textContent = r?.tip || '';
+  } catch (err){ st.textContent = errText(err); }
+  finally { btn.disabled = false; }
+}
+async function checkOne(target, task, answer, fbEl, btn, statusEl){
+  if (!answer){ statusEl && (statusEl.textContent = 'Schreib zuerst einen Satz.'); return; }
+  btn.disabled = true; if (statusEl) statusEl.innerHTML = 'Claude prüft<span class="dots"></span>';
+  try {
+    const r = await askJSON(checkPrompt(target, [{task, answer}]));
+    const res = arr(r?.results)[0];
+    fbEl.innerHTML = res ? feedbackHTML(res, answer) : '';
+    if (statusEl) statusEl.textContent = r?.tip || '';
+  } catch (e){ if (statusEl) statusEl.textContent = errText(e); }
+  finally { btn.disabled = false; }
+}
+function updateSaveButtons(){
+  const b = $('#saveCur'); if (!b || !S.cur?.entry) return;
+  const saved = S.words.has(wordId(S.cur.entry.headword));
+  b.classList.toggle('saved', saved); b.classList.toggle('primary', !saved);
+  const busy = !saved && S.cur.pending && S.cur.pending.size > 0;
+  b.disabled = busy;
+  b.textContent = saved ? '✓ In „Meine Wörter“' : busy ? 'Speichern, sobald der Eintrag fertig ist' : 'In „Meine Wörter“ speichern';
+  b.dataset.action = saved ? 'goto-saved' : 'save-cur';
+}
+async function saveCurrent(){
+  const c = S.cur; if (!c?.entry) return;
+  const e = c.entry, id = wordId(e.headword);
+  if (S.words.has(id)) return;
+  const rec = newRecord({ id, type:'word', headword:plain(e.headword), pos:e.pos||'', gender:e.gender||null, english:arr(e.english), level:e.level||'', entry:e, forms:c.forms||null });
+  try { await putWord(rec); toast('Gespeichert – heute zum ersten Mal fällig.'); }
+  catch (err){ writeErr(err); }
+  updateSaveButtons();
+}
+
+/* ---------------- saved words ---------------- */
+function dueList(){ const t = today(); return [...S.words.values()].filter(w => (w.due || t) <= t).sort((a,b)=> (a.due||'').localeCompare(b.due||'') || (a.box||0)-(b.box||0)); }
+function dueLabel(w){
+  const d = daysBetween(today(), w.due || today());
+  if (d <= 0) return '<span class="due-l now">heute fällig</span>';
+  return `<span class="due-l">in ${d} ${d===1?'Tag':'Tagen'}</span>`;
+}
+function lvlHTML(box){ return `<span class="lvl" title="Lernstufe ${box||0} von 7" aria-label="Lernstufe ${box||0} von 7">${[1,2,3,4,5,6,7].map(i=>`<i class="${i<=(box||0)?'on':''}"></i>`).join('')}</span>`; }
+const CATS = [['alle','Alle'],['verb','Verben'],['nomen','Nomen'],['adj','Adjektive'],['andere','Andere'],['idiom','Redewendungen']];
+function catOf(w){ if (w.type==='idiom') return 'idiom'; if (w.pos==='Verb') return 'verb'; if (w.pos==='Nomen') return 'nomen'; if (w.pos==='Adjektiv') return 'adj'; return 'andere'; }
+function renderSavedList(){
+  const all = [...S.words.values()];
+  const counts = {alle:all.length}; all.forEach(w => { const c=catOf(w); counts[c]=(counts[c]||0)+1; });
+  $('#savedSeg').innerHTML = CATS.map(([k,l])=>`<button data-action="filter" data-f="${k}" aria-pressed="${S.savedFilter===k}">${l} <span class="muted">${counts[k]||0}</span></button>`).join('');
+  const q = S.savedQuery.toLowerCase();
+  const list = all.filter(w => (S.savedFilter==='alle' || catOf(w)===S.savedFilter) && (!q || (w.headword+' '+arr(w.english).join(' ')).toLowerCase().includes(q)))
+                  .sort((a,b)=>(b.addedAt||'').localeCompare(a.addedAt||''));
+  const ul = $('#savedList');
+  if (!all.length){
+    ul.innerHTML = `<li class="empty">${S.storage==='loading' ? 'Deine Wörter werden geladen …' : 'Noch nichts gespeichert. Schlag ein Wort nach und klick auf „In Meine Wörter speichern“ – oder speichere eine Redewendung des Tages.'}</li>`;
+    return;
+  }
+  if (!list.length){ ul.innerHTML = `<li class="empty">Keine Treffer für diesen Filter.</li>`; return; }
+  ul.innerHTML = list.map(w => {
+    const open = S.openIdiom === w.id;
+    const it = w.idiom;
+    const detail = open && it ? `<div class="sdetail"><p class="literal">wörtlich: „${esc(it.literal)}“</p><p>${esc(it.meaning)}</p><div class="quote"><p class="ex-de">${esc(it.example)} ${sayBtn(it.example)}</p><p class="ex-en">${esc(it.exampleEn)}</p></div></div>` : '';
+    const armed = S.delArm === w.id;
+    return `<li class="srow">
+      <button class="srow-main" data-action="open-saved" data-id="${esc(w.id)}"><span class="hw-s">${headwordHTML(w.headword, w.gender)}</span><span class="chip">${esc(w.type==='idiom' ? 'Redewendung' : (w.pos||'Wort'))}</span><span class="en-s">${esc(arr(w.english).join(', '))}</span></button>
+      ${lvlHTML(w.box)}${dueLabel(w)}
+      <span class="row" style="gap:6px">${sayBtn(w.headword)}<button class="btn small ${armed?'':'ghost'}" data-action="del" data-id="${esc(w.id)}" ${armed?'style="border-color:var(--bad);color:var(--bad)"':''}>${armed?'Wirklich löschen?':'Löschen'}</button></span>
+      ${detail}</li>`;
+  }).join('');
+}
+function renderTiles(){
+  const all = [...S.words.values()], due = dueList().length, learned = all.filter(w=>(w.box||0)>=4).length;
+  $('#savedTiles').innerHTML = `
+    <div class="tile due"><b>${due}</b><span>heute fällig</span>${due ? `<div><button class="btn primary" data-action="start-review" style="margin-top:6px">Jetzt wiederholen</button></div>` : ''}</div>
+    <div class="tile"><b>${all.length}</b><span>Wörter &amp; Ausdrücke gespeichert</span></div>
+    <div class="tile"><b>${learned}</b><span>sicher gelernt (Stufe 4+)</span></div>
+    <div class="tile"><span>Abfragerichtung</span><div class="seg" style="margin-top:4px"><button data-action="dir" data-d="de" aria-pressed="${S.rDir==='de'}">Deutsch → Englisch</button><button data-action="dir" data-d="en" aria-pressed="${S.rDir==='en'}">Englisch → Deutsch</button></div></div>`;
+  $('#storeInfo').textContent = S.storage==='db' ? 'Deine Wörter sind in deinem Claude-Konto gespeichert und auf allen Geräten verfügbar, auf denen du diese Seite öffnest.' : S.storage==='local' ? 'Deine Wörter sind nur in diesem Browser gespeichert.' : '';
+}
+function streak(){
+  let days = LS.get('ww.days', []); const t = today();
+  if (!days.includes(t)){ days.push(t); days = days.slice(-400); LS.set('ww.days', days); }
+  const set = new Set(days); let n = 0, d = t; while (set.has(d)){ n++; d = addDays(d, -1); }
+  return n;
+}
+function renderStats(){
+  const due = dueList().length;
+  $('#stats').innerHTML = `<span><b>${S.words.size}</b> gespeichert</span><span><b>${due}</b> fällig</span><span><b>${S.streakN}</b> ${S.streakN===1?'Tag':'Tage'} in Folge</span>`;
+  $('#navCount').textContent = S.words.size;
+}
+function refreshWordViews(){ renderSavedList(); renderTiles(); renderStats(); updateSaveButtons(); updateIdiomSaveButtons(); if (S.rq && !$('#review').hidden && !S.rRevealed) {/* keep current card */} }
+
+/* ---------------- review ---------------- */
+function startReview(){
+  const due = dueList(); if (!due.length){ toast('Heute ist nichts mehr fällig.'); return; }
+  S.rq = due.map(w=>w.id); S.rIdx = 0; S.rStats = {again:0, hard:0, good:0}; S.rAgain = {}; S.rRevealed = false;
+  $('#review').hidden = false; renderReview(); $('#review').scrollIntoView({behavior:'smooth', block:'start'});
+}
+function nextInterval(w, g){ const b = w.box||0; if (g==='again') return 'heute'; if (g==='hard') return 'morgen'; const nb = Math.min(b+1,7), d = INTERVALS[nb]; return d===1 ? 'morgen' : `in ${d} Tagen`; }
+function renderReview(){
+  const box = $('#review');
+  if (!S.rq) { box.hidden = true; return; }
+  if (S.rIdx >= S.rq.length){
+    const s = S.rStats;
+    box.innerHTML = `<div class="rv-top"><strong>Fertig für heute!</strong><button class="btn small ghost" data-action="end-review">Schließen</button></div>
+      <p style="font-size:19px">Gewusst: <b>${s.good}</b> · Schwer: <b>${s.hard}</b> · Nochmal: <b>${s.again}</b></p>
+      <p class="muted">Morgen kommen die nächsten Karten. Tipp: Schlag ein neues Wort nach oder übe die Redewendungen des Tages.</p>`;
+    return;
+  }
+  const id = S.rq[S.rIdx], w = S.words.get(id);
+  if (!w){ S.rIdx++; return renderReview(); }
+  const e = w.entry || {}, f = w.forms, it = w.idiom;
+  const front = S.rDir === 'de'
+    ? `<div class="big">${headwordHTML(w.headword, w.gender)}</div><div class="row">${sayBtn(w.headword)}<span class="chip">${esc(w.type==='idiom'?'Redewendung':w.pos)}</span></div><p class="muted">Was bedeutet das? Sag laut einen eigenen Satz damit.</p>`
+    : `<div class="big" style="font-size:clamp(24px,4.5vw,34px)">${esc(arr(w.english).join(' · '))}</div><span class="chip">${esc(w.type==='idiom'?'Redewendung':w.pos)}</span><p class="muted">Wie sagt man das auf Deutsch?${w.pos==='Nomen' ? ' Mit Artikel!' : ''}</p>`;
+  let back = '';
+  if (S.rRevealed){
+    const key = f?.verb?.stammformen ? `<p><strong>Stammformen:</strong> ${esc(f.verb.stammformen)}</p>` : f?.noun ? `<p><strong>Plural:</strong> ${esc(f.noun.plural||'–')} · <strong>Genitiv:</strong> ${esc(f.noun.genitiv||'–')}</p>` : '';
+    const pat = arr(e.patterns)[0];
+    const ex = it ? {de:it.example, en:it.exampleEn} : arr(e.examples)[0];
+    back = `<div class="card-back">
+      <p class="en-line">${S.rDir==='de' ? esc(arr(w.english).join(' · ')) : headwordHTML(w.headword, w.gender)+' '+sayBtn(w.headword)}</p>
+      ${it ? `<p>${esc(it.meaning)}</p><p class="literal">wörtlich: „${esc(it.literal)}“</p>` : (e.definition ? `<p class="def">${esc(e.definition)}</p>` : '')}
+      ${key}${pat ? `<p><strong>Muster:</strong> ${caseChips(pat.pattern)}</p>` : ''}
+      ${ex ? `<div class="quote"><p class="ex-de">${marks(ex.de)} ${sayBtn(ex.de)}</p><p class="ex-en">${esc(ex.en)}</p></div>` : ''}
+      <div class="grades">
+        <button class="btn g-again" data-action="grade" data-g="again">Nochmal<small>${nextInterval(w,'again')} · Taste 1</small></button>
+        <button class="btn g-hard" data-action="grade" data-g="hard">Schwer<small>${nextInterval(w,'hard')} · Taste 2</small></button>
+        <button class="btn g-good" data-action="grade" data-g="good">Gewusst<small>${nextInterval(w,'good')} · Taste 3</small></button>
+      </div></div>`;
+  }
+  const pct = Math.round(S.rIdx / S.rq.length * 100);
+  box.innerHTML = `<div class="rv-top"><span>Karte ${S.rIdx+1} von ${S.rq.length}</span><button class="btn small ghost" data-action="end-review">Beenden</button></div>
+    <div class="rv-progress"><i style="width:${pct}%"></i></div>
+    <div class="card-front">${front}</div>
+    <div style="display:grid;gap:6px">
+      <div class="answer-row"><label for="rvIn" class="sr">Satz mit dem Wort</label><textarea id="rvIn" rows="2" placeholder="Optional: Schreib oder sprich einen Satz mit dem Wort und lass ihn prüfen …"></textarea>${micBtn('rvIn')}</div>
+      <div class="row"><button class="btn small" data-action="rv-check" id="rvCheck">Satz prüfen</button><span class="status" id="rvStatus"></span></div>
+      <div class="fb" id="rvFb"></div>
+    </div>
+    ${S.rRevealed ? back : `<div class="row" style="justify-content:center"><button class="btn primary" data-action="reveal" style="font-size:18px;padding:10px 28px">Aufdecken <small style="font-weight:400;opacity:.8">&nbsp;Leertaste</small></button></div>`}`;
+}
+function grade(g){
+  const id = S.rq?.[S.rIdx]; const w = id && S.words.get(id);
+  if (!w){ S.rIdx++; S.rRevealed=false; renderReview(); return; }
+  let box = w.box||0, due;
+  if (g === 'again'){ box = 1; due = today(); if ((S.rAgain[id]||0) < 2){ S.rq.push(id); S.rAgain[id] = (S.rAgain[id]||0)+1; } }
+  else if (g === 'hard'){ box = Math.max(1, box); due = addDays(today(), 1); }
+  else { box = Math.min(box+1, 7); due = addDays(today(), INTERVALS[box]); }
+  S.rStats[g]++; S.rIdx++; S.rRevealed = false; renderReview();
+  patchWord(id, {box, due, reviews:(w.reviews||0)+1, correct:(w.correct||0)+(g==='good'?1:0), last:today()}).catch(()=>toast('Fortschritt konnte nicht gespeichert werden.'));
+}
+
+/* ---------------- idioms ---------------- */
+function dayIndex(){ const d = new Date(); return Math.floor(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 864e5); }
+function seededPerm(n, seed){ const a=[...Array(n).keys()]; let s=seed; const rnd=()=>{ s|=0; s=s+0x6D2B79F5|0; let t=Math.imul(s^s>>>15,1|s); t=t+Math.imul(t^t>>>7,61|t)^t; return ((t^t>>>14)>>>0)/4294967296; }; for(let i=n-1;i>0;i--){ const j=Math.floor(rnd()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; }
+const PERM = seededPerm(IDIOMS.length, 1995);
+function idiomBySrc(src){ return src[0]==='d' ? IDIOMS[Number(src.slice(1))] : S.genItems[Number(src.slice(1))]; }
+function idiomCard(it, src, label){
+  return `<article class="idiom">
+    <div class="chips">${label ? `<span class="chip" style="background:var(--mark);color:var(--mark-ink)">${esc(label)}</span>` : ''}${it.theme ? `<span class="chip">${esc(it.theme)}</span>` : ''}${it.register ? `<span class="chip soft">${esc(it.register)}</span>` : ''}</div>
+    <h3><span>${esc(it.de)}</span>${sayBtn(it.de)}</h3>
+    ${it.literal ? `<p class="literal">wörtlich: „${esc(it.literal)}“</p>` : ''}
+    <dl><dt>Bedeutung</dt><dd>${esc(it.meaning)}</dd><dt>Englisch</dt><dd>${esc(it.en)}</dd></dl>
+    <div class="quote"><p class="ex-de">${esc(it.example)} ${sayBtn(it.example)}</p><p class="ex-en">${esc(it.exampleEn)}</p></div>
+    <div class="answer-row"><label for="id-${src}" class="sr">Dein Satz mit ${esc(it.de)}</label><textarea id="id-${src}" rows="2" placeholder="Dein eigener Satz mit diesem Ausdruck …"></textarea>${micBtn('id-'+src)}</div>
+    <div class="row"><button class="btn small" data-action="check-idiom" data-src="${src}">Satz prüfen</button><button class="btn small" data-action="save-idiom" data-src="${src}">Speichern</button><span class="status" id="ist-${src}"></span></div>
+    <div class="fb" id="ifb-${src}"></div>
+  </article>`;
+}
+function renderDaily(){
+  const di = dayIndex();
+  const idx = [0,1,2].map(k => PERM[(di*3 + k) % IDIOMS.length]);
+  $('#dayLabel').textContent = new Date().toLocaleDateString('de-DE', {weekday:'long', day:'numeric', month:'long', year:'numeric'});
+  $('#dailyIdioms').innerHTML = idx.map((i,k) => idiomCard(IDIOMS[i], 'd'+i, ['Erste','Zweite','Dritte'][k]+' Redewendung')).join('');
+}
+function renderGen(){ $('#genIdioms').innerHTML = S.genItems.map((it,i)=>idiomCard(it, 'g'+i, 'Neu')).join(''); updateIdiomSaveButtons(); }
+function renderArchive(){
+  const themes = ['Alle','Arbeit','Kommunikation','Alltag','Gefühle','Sprichwort'];
+  $('#archSeg').innerHTML = themes.map(t=>`<button data-action="arch" data-t="${t}" aria-pressed="${S.archTheme===t}">${t==='Sprichwort'?'Sprichwörter':t}</button>`).join('');
+  const list = IDIOMS.map((it,i)=>({it,i})).filter(x => S.archTheme==='Alle' || x.it.theme===S.archTheme);
+  $('#archCount').textContent = `${list.length} Ausdrücke`;
+  $('#archive').innerHTML = list.map(({it,i})=>`<li><details><summary><b>${esc(it.de)}</b><span>${esc(it.en)}</span></summary>
+    <div class="adet"><p class="literal">wörtlich: „${esc(it.literal)}“</p><p>${esc(it.meaning)}</p>
+    <div class="quote"><p class="ex-de">${esc(it.example)} ${sayBtn(it.example)}</p><p class="ex-en">${esc(it.exampleEn)}</p></div>
+    <div><button class="btn small" data-action="save-idiom" data-src="d${i}">Speichern</button></div></div></details></li>`).join('');
+  updateIdiomSaveButtons();
+}
+function updateIdiomSaveButtons(){
+  $$('[data-action="save-idiom"],[data-action="idiom-saved"]').forEach(b => {
+    const it = idiomBySrc(b.dataset.src); if (!it) return;
+    const saved = S.words.has(idiomId(it.de));
+    b.textContent = saved ? '✓ Gespeichert' : 'Speichern';
+    b.classList.toggle('saved', saved);
+    b.dataset.action = saved ? 'idiom-saved' : 'save-idiom';
+  });
+}
+async function saveIdiom(src){
+  const it = idiomBySrc(src); if (!it) return;
+  const id = idiomId(it.de); if (S.words.has(id)) return;
+  const rec = newRecord({ id, type:'idiom', headword:it.de, pos:'Redewendung', gender:null, english:[it.en], level:'', idiom:{de:it.de, literal:it.literal||'', meaning:it.meaning||'', en:it.en||'', register:it.register||'', theme:it.theme||'', example:it.example||'', exampleEn:it.exampleEn||''} });
+  try { await putWord(rec); toast('Redewendung gespeichert.'); } catch (e){ writeErr(e); }
+  updateIdiomSaveButtons();
+}
+async function genIdioms(btn){
+  const theme = $('#genTheme').value, kind = $('#genKind').value, st = $('#genStatus');
+  const exclude = [...IDIOMS.map(x=>x.de), ...S.genItems.map(x=>x.de), ...[...S.words.values()].filter(w=>w.type==='idiom').map(w=>w.headword)].join('; ').slice(0, 6000);
+  btn.disabled = true; st.innerHTML = 'Claude sucht passende Ausdrücke<span class="dots"></span>';
+  try {
+    const r = await askJSON(idiomGenPrompt(theme, kind, exclude), {cache:false});
+    const items = arr(r?.items).filter(x => x && x.de).map(x => ({...x, theme}));
+    if (!items.length) throw {code:'invalid_json'};
+    S.genItems = [...items, ...S.genItems].slice(0, 30);
+    renderGen(); st.textContent = '';
+  } catch (e){ st.textContent = errText(e); }
+  finally { btn.disabled = false; }
+}
+
+/* ---------------- grammar ---------------- */
+const SATZ_EXAMPLES = [
+  'Gestern ich habe mit meinem Chef über das Projekt gesprochen, weil wir haben ein Problem mit den Daten.',
+  'Ich freue mich über das Wochenende, weil ich fahre nach Berlin mit meine Frau.',
+  'Wenn ich hätte mehr Zeit, ich würde jeden Tag Deutsch lernen.',
+  'Der Kunde hat sich beschwert für die späte Lieferung und wir müssen das schnell lösen.',
+  'Obwohl es regnet, wir gehen spazieren in dem Park.'
+];
+async function satzCheck(btn){
+  const text = $('#satzIn').value.trim(), st = $('#satzStatus'), out = $('#satzOut');
+  if (!text){ st.textContent = 'Schreib zuerst einen Satz.'; return; }
+  btn.disabled = true; st.innerHTML = 'Claude analysiert deinen Text<span class="dots"></span>';
+  try {
+    const r = await askJSON(satzPrompt(text.slice(0, 3000)));
+    out.innerHTML = satzHTML(r, text); st.textContent = '';
+  } catch (e){ st.textContent = errText(e); }
+  finally { btn.disabled = false; }
+}
+function satzHTML(r, original){
+  const corr = r.corrected || original, d = diffWords(original, corr);
+  const errs = arr(r.errors).map(x=>`<li><div class="row" style="gap:8px"><span class="chip">${esc(x.category)}</span><del>${esc(x.wrong)}</del> → <ins>${esc(x.right)}</ins></div><p>${esc(x.explanation)}</p><p class="muted">${esc(x.explanationEn)}</p></li>`).join('');
+  const rows = arr(r.clauses).map(c=>`<tr><td class="ty">${esc(c.type)}</td><td class="vf">${esc(c.vorfeld)}</td><td class="k">${esc(c.linkeKlammer)}</td><td>${esc(c.mittelfeld)}</td><td class="k">${esc(c.rechteKlammer)}</td><td>${esc(c.nachfeld)}</td></tr>`).join('');
+  return `<div class="row">${verdictPill(r.verdict)}</div>
+    <div class="cmp"><div><span class="lbl">Dein Text</span><p>${d.a}</p></div><div><span class="lbl">Korrigiert</span><p>${d.b} ${sayBtn(corr)}</p></div></div>
+    ${errs ? `<div style="display:grid;gap:8px"><h3 style="font-size:19px">Fehler und Erklärungen</h3><ul class="errs">${errs}</ul></div>` : '<p>Keine Fehler gefunden – sehr gut!</p>'}
+    ${rows ? `<div style="display:grid;gap:8px"><h3 style="font-size:19px">Satzbau im Feldermodell</h3><div class="tbl-wrap"><table class="field"><thead><tr><th>Satztyp</th><th>Vorfeld</th><th>linke Klammer</th><th>Mittelfeld</th><th>rechte Klammer</th><th>Nachfeld</th></tr></thead><tbody>${rows}</tbody></table></div></div>` : ''}
+    ${r.native ? `<div class="quote"><p><strong>So würde es ein Muttersprachler sagen:</strong></p><p class="ex-de">${esc(r.native)} ${sayBtn(r.native)}</p></div>` : ''}
+    ${r.tip ? `<p class="tip"><strong>Regel:</strong> ${esc(r.tip)}</p>` : ''}`;
+}
+function renderRefs(){
+  const fieldRow = (ty, a, b, c, d, e) => `<tr><td class="ty">${ty}</td><td class="vf">${a}</td><td class="k">${b}</td><td>${c}</td><td class="k">${d}</td><td>${e}</td></tr>`;
+  const adj = (title, rows) => `<div><h4>${title}</h4><table class="mini"><thead><tr><th></th><th>m</th><th>f</th><th>n</th><th>Pl</th></tr></thead><tbody>${rows.map(r=>`<tr><th>${r[0]}</th>${r.slice(1).map(x=>`<td>-${x}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+  $('#refgrid').innerHTML = `
+  <div class="ref wide"><h3>Satzklammer &amp; Feldermodell</h3>
+    <p>Im Hauptsatz steht das konjugierte Verb auf <strong>Position 2</strong>, der Rest des Verbs am Ende. Im Nebensatz wandert das konjugierte Verb <strong>ganz ans Ende</strong>. Im Vorfeld steht genau ein Satzglied.</p>
+    <div class="tbl-wrap"><table class="field"><thead><tr><th>Satztyp</th><th>Vorfeld</th><th>linke Klammer</th><th>Mittelfeld</th><th>rechte Klammer</th><th>Nachfeld</th></tr></thead><tbody>
+    ${fieldRow('Aussage','Gestern','habe','ich mich bei SAP','beworben',', weil die Stelle passt.')}
+    ${fieldRow('Aussage','Deshalb','habe','ich das Angebot noch nicht','geschickt','')}
+    ${fieldRow('Trennbar','Morgen','rufe','ich den Kunden','an','')}
+    ${fieldRow('Modalverb','Wir','müssen','das Angebot bis Freitag','fertigstellen','')}
+    ${fieldRow('W-Frage','Wo','hast','du dich','beworben','?')}
+    ${fieldRow('Ja/Nein-Frage','','Hast','du dich schon','beworben','?')}
+    ${fieldRow('Nebensatz','','weil','ich mich bei SAP','beworben habe','')}
+    ${fieldRow('Nebensatz','','dass','er morgen','anrufen wird','')}
+    </tbody></table></div>
+    <p class="muted">Nebensatz zuerst? Dann ist der ganze Nebensatz das Vorfeld: „Weil ich krank bin, <strong>bleibe</strong> ich zu Hause.“ – Verb, Komma, Verb.</p>
+  </div>
+  <div class="ref"><h3>Reihenfolge im Mittelfeld</h3><ul>
+    <li><strong>TeKaMoLo</strong>: temporal – kausal – modal – lokal<br><span class="ex">Ich fahre <u>morgen</u> <u>wegen des Workshops</u> <u>mit dem Zug</u> <u>nach Berlin</u>.</span></li>
+    <li>Zwei Nomen: <strong>Dativ vor Akkusativ</strong><br><span class="ex">Ich schicke dem Kunden das Angebot.</span></li>
+    <li>Zwei Pronomen: <strong>Akkusativ vor Dativ</strong><br><span class="ex">Ich schicke es ihm.</span></li>
+    <li>Pronomen vor Nomen<br><span class="ex">Ich schicke ihm das Angebot.</span></li>
+    <li>„nicht“ steht vor dem, was verneint wird, sonst möglichst weit hinten<br><span class="ex">Ich habe den Bericht noch nicht gelesen.</span></li></ul></div>
+  <div class="ref"><h3>Präpositionen nach Kasus</h3><ul>
+    <li><span class="case case-Akk">Akk</span> durch, für, gegen, ohne, um, bis, entlang</li>
+    <li><span class="case case-Dat">Dat</span> aus, bei, mit, nach, seit, von, zu, gegenüber, ab, außer</li>
+    <li><span class="case case-Akk">Akk</span>/<span class="case case-Dat">Dat</span> Wechselpräpositionen: an, auf, hinter, in, neben, über, unter, vor, zwischen</li>
+    <li><span class="case case-Gen">Gen</span> wegen, trotz, während, statt, innerhalb, außerhalb, aufgrund, anhand, bezüglich</li></ul>
+    <p><strong>Wo?</strong> → Dativ (liegen, stehen, sitzen, hängen) · <strong>Wohin?</strong> → Akkusativ (legen, stellen, setzen, hängen)</p>
+    <p class="ex">Der Laptop liegt auf <u>dem</u> Tisch. – Ich lege den Laptop auf <u>den</u> Tisch.</p></div>
+  <div class="ref"><h3>Adjektivendungen</h3><div class="adjgrid">
+    ${adj('nach der/die/das', [['Nom','e','e','e','en'],['Akk','en','e','e','en'],['Dat','en','en','en','en'],['Gen','en','en','en','en']])}
+    ${adj('nach ein/kein/mein', [['Nom','er','e','es','en'],['Akk','en','e','es','en'],['Dat','en','en','en','en'],['Gen','en','en','en','en']])}
+    ${adj('ohne Artikel', [['Nom','er','e','es','e'],['Akk','en','e','es','e'],['Dat','em','er','em','en'],['Gen','en','er','en','er']])}
+    </div><p class="ex">der neu<u>e</u> Kollege · ein neu<u>er</u> Kollege · mit neu<u>em</u> Elan</p></div>
+  <div class="ref"><h3>Konnektoren für B2</h3><ul>
+    <li><strong>Position 0</strong> (Wortstellung bleibt): und, aber, oder, denn, sondern</li>
+    <li><strong>Position 1</strong> (Verb sofort danach): deshalb, deswegen, trotzdem, dennoch, außerdem, sonst, folglich, stattdessen, allerdings<br><span class="ex">Ich bin müde, trotzdem <u>lerne</u> ich weiter.</span></li>
+    <li><strong>Nebensatz</strong> (Verb ans Ende): weil, da, obwohl, dass, ob, wenn, falls, als, während, nachdem, bevor, sobald, seitdem, bis, damit, sodass, indem</li>
+    <li><strong>Zweiteilig</strong>: entweder … oder, sowohl … als auch, weder … noch, nicht nur … sondern auch, zwar … aber, je … desto<br><span class="ex">Je mehr ich spreche, desto sicherer werde ich.</span></li></ul></div>
+  <div class="ref"><h3>Konjunktiv II: höflich &amp; hypothetisch</h3><ul>
+    <li>wäre, hätte, würde + Infinitiv, könnte, müsste, sollte, dürfte</li>
+    <li class="ex">Könnten Sie mir bitte die Unterlagen schicken?</li>
+    <li class="ex">An Ihrer Stelle würde ich das Angebot annehmen.</li>
+    <li class="ex">Wenn ich mehr Zeit hätte, würde ich jeden Tag Deutsch sprechen.</li>
+    <li>Vergangenheit: hätte/wäre + Partizip II<br><span class="ex">Wenn ich das gewusst hätte, wäre ich früher gekommen.</span></li></ul></div>
+  <div class="ref"><h3>Passiv</h3><ul>
+    <li>Vorgangspassiv: <strong>werden + Partizip II</strong><br><span class="ex">Der Bericht wird geschrieben / wurde geschrieben / ist geschrieben worden.</span></li>
+    <li>Mit Modalverb: <span class="ex">Das muss bis Freitag erledigt werden.</span></li>
+    <li>Zustandspassiv: <strong>sein + Partizip II</strong><br><span class="ex">Das Büro ist heute geschlossen.</span></li>
+    <li>Wer? von + Dativ · Womit? durch + Akkusativ<br><span class="ex">Die Software wurde von unserem Team entwickelt.</span></li></ul></div>
+  <div class="ref"><h3>n-Deklination &amp; Reflexivpronomen</h3>
+    <p>Maskuline Nomen auf -e, -ent, -ant, -ist und einige andere bekommen außer im Nominativ Singular ein <strong>-(e)n</strong>: der Kollege → den/dem/des Kolleg<u>en</u>; der Kunde, der Praktikant, der Student, der Mensch, der Herr (den Herr<u>n</u>), der Name (des Name<u>ns</u>).</p>
+    <table class="mini"><thead><tr><th></th><th>Akk</th><th>Dat</th></tr></thead><tbody>
+    <tr><th>ich</th><td>mich</td><td>mir</td></tr><tr><th>du</th><td>dich</td><td>dir</td></tr><tr><th>er/sie/es</th><td>sich</td><td>sich</td></tr><tr><th>wir</th><td>uns</td><td>uns</td></tr><tr><th>ihr</th><td>euch</td><td>euch</td></tr><tr><th>sie/Sie</th><td>sich</td><td>sich</td></tr></tbody></table>
+    <p class="ex">Ich wasche <u>mich</u>. – Ich wasche <u>mir</u> die Hände. (Dativ, wenn es noch ein Akkusativobjekt gibt)</p></div>
+  <div class="ref wide"><h3>Verben mit Präpositionen</h3><p class="muted">Klick auf ein Verb, um den vollständigen Eintrag mit Beispielen und Übungen zu öffnen.</p>
+    <div class="vchips">${VERB_PREPS.map(([v,p])=>`<button data-search="${esc(v)}"><b>${esc(v)}</b> <span>${esc(p)}</span></button>`).join('')}</div></div>`;
+}
+
+/* ---------------- router & events ---------------- */
+const TABS = ['woerterbuch','meine-woerter','redewendungen','grammatik'];
+function route(){
+  const h = location.hash.slice(1), t = TABS.includes(h) ? h : 'woerterbuch';
+  $$('.tab').forEach(s => s.hidden = s.id !== 'tab-'+t);
+  $$('[data-tab]').forEach(b => b.setAttribute('aria-selected', String(b.dataset.tab === t)));
+}
+document.addEventListener('click', ev => {
+  const say = ev.target.closest('[data-say]'); if (say){ speak(say.dataset.say); return; }
+  const mic = ev.target.closest('[data-mic]'); if (mic){ micClick(mic); return; }
+  const tab = ev.target.closest('[data-tab]'); if (tab){ location.hash = '#'+tab.dataset.tab; return; }
+  const s = ev.target.closest('[data-search]'); if (s){ lookup(s.dataset.search); window.scrollTo({top:0, behavior:'smooth'}); return; }
+  const j = ev.target.closest('[data-jump]'); if (j){ document.getElementById(j.dataset.jump)?.scrollIntoView({behavior:'smooth', block:'start'}); return; }
+  const a = ev.target.closest('[data-action]'); if (!a) return;
+  const act = a.dataset.action;
+  switch (act){
+    case 'stop-lookup': S.ctl?.abort(); break;
+    case 'retry-lookup': lookup(a.dataset.q, {force:true}); break;
+    case 'refresh-cur': if (S.cur?.entry) lookup(plain(S.cur.entry.headword), {force:true}); break;
+    case 'retry-forms': retryForms(); break;
+    case 'save-cur': saveCurrent(); break;
+    case 'goto-saved': location.hash = '#meine-woerter'; break;
+    case 'check-ex': checkExercises(a); break;
+    case 'filter': S.savedFilter = a.dataset.f; renderSavedList(); break;
+    case 'open-saved': {
+      const w = S.words.get(a.dataset.id); if (!w) break;
+      if (w.type === 'idiom'){ S.openIdiom = S.openIdiom === w.id ? null : w.id; renderSavedList(); }
+      else { location.hash = '#woerterbuch'; $('#q').value = w.headword; showEntry(w.entry, w.forms, {formsState: w.forms ? 'done' : 'none'}); window.scrollTo({top:0}); }
+      break; }
+    case 'del': {
+      const id = a.dataset.id;
+      if (S.delArm === id){ S.delArm = null; removeWord(id).then(()=>toast('Gelöscht.')).catch(writeErr); }
+      else { S.delArm = id; renderSavedList(); clearTimeout(S._delT); S._delT = setTimeout(()=>{ S.delArm=null; renderSavedList(); }, 3500); }
+      break; }
+    case 'start-review': startReview(); break;
+    case 'end-review': S.rq = null; $('#review').hidden = true; break;
+    case 'reveal': S.rRevealed = true; { const keep = $('#rvIn')?.value, fb = $('#rvFb')?.innerHTML; renderReview(); if (keep) $('#rvIn').value = keep; if (fb) $('#rvFb').innerHTML = fb; } break;
+    case 'grade': grade(a.dataset.g); break;
+    case 'dir': S.rDir = a.dataset.d; LS.set('ww.dir', S.rDir); renderTiles(); if (S.rq) renderReview(); break;
+    case 'rv-check': { const w = S.words.get(S.rq?.[S.rIdx]); if (w) checkOne(w.headword, `Schreib einen eigenen Satz mit „${w.headword}“.`, $('#rvIn').value.trim(), $('#rvFb'), a, $('#rvStatus')); break; }
+    case 'check-idiom': { const it = idiomBySrc(a.dataset.src); if (it) checkOne(it.de, `Schreib einen eigenen Satz mit dem Ausdruck „${it.de}“.`, document.getElementById('id-'+a.dataset.src).value.trim(), document.getElementById('ifb-'+a.dataset.src), a, document.getElementById('ist-'+a.dataset.src)); break; }
+    case 'save-idiom': saveIdiom(a.dataset.src); break;
+    case 'idiom-saved': location.hash = '#meine-woerter'; break;
+    case 'gen-idioms': genIdioms(a); break;
+    case 'arch': S.archTheme = a.dataset.t; renderArchive(); break;
+    case 'satz-check': satzCheck(a); break;
+    case 'satz-example': $('#satzIn').value = SATZ_EXAMPLES[Math.floor(Math.random()*SATZ_EXAMPLES.length)]; break;
+  }
+});
+$('#searchForm').addEventListener('submit', ev => { ev.preventDefault(); lookup($('#q').value); });
+$('#savedSearch').addEventListener('input', ev => { S.savedQuery = ev.target.value; renderSavedList(); });
+$('#rateSel').addEventListener('change', ev => { S.rate = Number(ev.target.value) || 1; LS.set('ww.rate', S.rate); });
+document.addEventListener('keydown', ev => {
+  const typing = /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName);
+  if (ev.key === '/' && !typing){ ev.preventDefault(); location.hash = '#woerterbuch'; $('#q').focus(); return; }
+  if (typing || !S.rq || $('#review').hidden || location.hash !== '#meine-woerter') return;
+  if (ev.key === ' ' && !S.rRevealed){ ev.preventDefault(); S.rRevealed = true; renderReview(); }
+  else if (S.rRevealed && ['1','2','3'].includes(ev.key)){ grade(['again','hard','good'][Number(ev.key)-1]); }
+});
+window.addEventListener('hashchange', route);
+
+/* ---------------- boot ---------------- */
+async function connect(){
+  const C = window.claude;
+  if (!C || typeof C.use !== 'function'){ useLocalStore(); setAI(false); return; }
+  const get = n => Promise.resolve().then(() => C.use(n)).catch(() => null);
+  const [sample, db, user, tts, dict] = await Promise.all(['sample','db','user','tts','dictation'].map(get));
+  S.sample = sample; S.tts = tts; S.dict = dict;
+  setAI(!!sample);
+  if (tts) document.body.classList.add('has-tts');
+  if (dict){ document.body.classList.add('has-mic'); setupDictation(dict); }
+  let uid = null; try { uid = user ? await user.id() : null; } catch {}
+  if (db && uid){ S.db = db; S.uid = uid; subscribeWords(); } else useLocalStore();
+}
+(function boot(){
+  S.rate = LS.get('ww.rate', 1); $('#rateSel').value = String(S.rate);
+  S.rDir = LS.get('ww.dir', 'de');
+  S.streakN = streak();
+  renderSuggest(); renderRecent(); renderDaily(); renderArchive(); renderRefs();
+  showEntry(DEMO.entry, DEMO.forms, {demo:true});
+  renderSavedList(); renderTiles(); renderStats();
+  route();
+  S.ready = connect().catch(() => { useLocalStore(); setAI(false); });
+})();
+</script>
+</body>
+</html>

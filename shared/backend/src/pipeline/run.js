@@ -8,6 +8,7 @@ import { readFrequency, readEnWiktionary, readDeWiktionary, readNouns, readTatoe
 import { selectHeadwords, mustIncludeWords, buildEntry, finishEntry, makeExampleIndex, publicEntry, sepParticlesFactory, verbPrepMap } from './build-entries.js';
 import { buildIndex } from '../search.js';
 import { checkEntries } from './checks.js';
+import { buildLexicon } from '../grammar/lexicon.js';
 
 const args = process.argv.slice(2);
 const opt = (name, def) => { const i = args.indexOf('--' + name); return i >= 0 ? args[i + 1] : def; };
@@ -83,6 +84,7 @@ const { index, forms } = buildIndex(entries, version);
 fs.writeFileSync(path.join(OUT, 'entries.jsonl'), entries.map(e => JSON.stringify(publicEntry(e))).join('\n') + '\n');
 fs.writeFileSync(path.join(OUT, 'index.json'), JSON.stringify(index));
 fs.writeFileSync(path.join(OUT, 'forms.json'), JSON.stringify(forms));
+fs.writeFileSync(path.join(OUT, 'lexicon.json'), JSON.stringify(buildLexicon(entries.map(publicEntry))));
 const strong = Object.fromEntries(Object.entries(verbTable).filter(([w, v]) => v.type !== 'schwach' && !v.sep));
 fs.writeFileSync(path.join(OUT, 'verb-table.json'), JSON.stringify(strong));
 const credits = sources.map(({ name, license, licenseUrl, home, usedFor, url, downloaded }) => ({ name, license, licenseUrl, home, usedFor, url, downloaded }));
