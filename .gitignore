@@ -1,0 +1,7 @@
+node_modules/
+.cache/
+*.sqlite
+*.sqlite-*
+no-ai-version/backend/build/
+no-ai-version/dist/
+shared/backend/out/

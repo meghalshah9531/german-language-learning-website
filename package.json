@@ -1,0 +1,10 @@
+{
+  "name": "wortwerkstatt",
+  "private": true,
+  "type": "module",
+  "description": "German dictionary and practice site (Claude version and no-AI version).",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "test": "node --test \"shared/**/*.test.js\" \"no-ai-version/**/*.test.js\""
+  }
+}

@@ -1,0 +1,25 @@
+{
+ "headword":"sich bewerben", "kind":"verb",
+ "verb":{
+  "stammformen":"bewerben – bewirbt – bewarb – hat beworben", "hilfsverb":"haben", "typ":"stark", "trennbar":false, "reflexiv":"immer", "reflexivKasus":"Akk",
+  "partizip1":"sich bewerbend", "partizip2":"beworben", "zuInfinitiv":"sich zu bewerben",
+  "indikativ":{
+   "Präsens":["bewerbe mich","bewirbst dich","bewirbt sich","bewerben uns","bewerbt euch","bewerben sich"],
+   "Präteritum":["bewarb mich","bewarbst dich","bewarb sich","bewarben uns","bewarbt euch","bewarben sich"],
+   "Perfekt":["habe mich beworben","hast dich beworben","hat sich beworben","haben uns beworben","habt euch beworben","haben sich beworben"],
+   "Plusquamperfekt":["hatte mich beworben","hattest dich beworben","hatte sich beworben","hatten uns beworben","hattet euch beworben","hatten sich beworben"],
+   "Futur I":["werde mich bewerben","wirst dich bewerben","wird sich bewerben","werden uns bewerben","werdet euch bewerben","werden sich bewerben"],
+   "Futur II":["werde mich beworben haben","wirst dich beworben haben","wird sich beworben haben","werden uns beworben haben","werdet euch beworben haben","werden sich beworben haben"]
+  },
+  "konjunktiv1":{
+   "Präsens":["bewerbe mich","bewerbest dich","bewerbe sich","bewerben uns","bewerbet euch","bewerben sich"],
+   "Perfekt":["habe mich beworben","habest dich beworben","habe sich beworben","haben uns beworben","habet euch beworben","haben sich beworben"]
+  },
+  "konjunktiv2":{
+   "Präteritum":["bewürbe mich","bewürbest dich","bewürbe sich","bewürben uns","bewürbet euch","bewürben sich"],
+   "Plusquamperfekt":["hätte mich beworben","hättest dich beworben","hätte sich beworben","hätten uns beworben","hättet euch beworben","hätten sich beworben"],
+   "würde + Infinitiv":["würde mich bewerben","würdest dich bewerben","würde sich bewerben","würden uns bewerben","würdet euch bewerben","würden sich bewerben"]
+  },
+  "imperativ":{"du":"Bewirb dich!","ihr":"Bewerbt euch!","Sie":"Bewerben Sie sich!","wir":"Bewerben wir uns!"}
+ }
+}
