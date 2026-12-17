@@ -358,7 +358,9 @@ export function buildEntry(group, ctx) {
 
   const senses = w.senses;
   const english = [];
-  for (const v of sorted) for (const s of v.senses) {
+  // a reflexive headword ("sich freuen") lists its reflexive meanings first
+  const reflFirst = ss => grammar.reflexive ? [...ss.filter(s => s.tags.includes('reflexive')), ...ss.filter(s => !s.tags.includes('reflexive'))] : ss;
+  for (const v of sorted) for (const s of (v === w ? reflFirst(v.senses) : v.senses)) {
     const g = shortGloss(s.gloss);
     if (g && !english.includes(g) && english.length < 4) english.push(g);
   }
@@ -374,7 +376,7 @@ export function buildEntry(group, ctx) {
     english,
     definition: de?.definitions?.[0] ? de.definitions[0].replace(/\s*\[\d+\]\s*/g, ' ').trim() : '',
     definitions: (de?.definitions || []).slice(0, 3).map(d => d.replace(/\s*\[\d+\]\s*/g, ' ').trim()),
-    definitionEn: cleanGloss(senses[0].raw || senses[0].gloss),
+    definitionEn: cleanGloss(reflFirst(senses)[0].raw || reflFirst(senses)[0].gloss),
     register: reg,
     usage: [],
     cases: '', prepositions: [], patterns: [],

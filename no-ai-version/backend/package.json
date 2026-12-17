@@ -1,0 +1,14 @@
+{
+  "name": "wortwerkstatt-no-ai-backend",
+  "private": true,
+  "type": "module",
+  "description": "Wortwerkstatt Deutsch without AI: data build, local API server and static export.",
+  "engines": { "node": ">=22.5" },
+  "scripts": {
+    "build-data": "node --max-old-space-size=6000 ../../shared/backend/src/pipeline/run.js && node src/build-db.js",
+    "build-db": "node src/build-db.js",
+    "start": "node --disable-warning=ExperimentalWarning src/server.js",
+    "export": "node src/export.js",
+    "test": "node --test \"test/**/*.test.js\""
+  }
+}

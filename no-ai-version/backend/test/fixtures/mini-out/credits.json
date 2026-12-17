@@ -1,0 +1,65 @@
+[
+ {
+  "name": "English Wiktionary (German entries), extracted by kaikki.org / Wiktextract",
+  "license": "CC BY-SA 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+  "home": "https://en.wiktionary.org/",
+  "usedFor": "English meanings, grammar tables, IPA, examples, synonyms",
+  "url": "https://kaikki.org/dictionary/German/kaikki.org-dictionary-German.jsonl.gz",
+  "downloaded": "2026-12-17"
+ },
+ {
+  "name": "German Wiktionary (Deutsch), extracted by kaikki.org / Wiktextract",
+  "license": "CC BY-SA 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+  "home": "https://de.wiktionary.org/",
+  "usedFor": "German definitions, word family, extra English translations",
+  "url": "https://kaikki.org/dewiktionary/Deutsch/kaikki.org-dictionary-Deutsch.jsonl.gz",
+  "downloaded": "2026-12-17"
+ },
+ {
+  "name": "german-nouns by gambolputty (compiled from German Wiktionary)",
+  "license": "CC BY-SA 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+  "home": "https://github.com/gambolputty/german-nouns",
+  "usedFor": "Noun gender and case tables (fallback)",
+  "url": "https://raw.githubusercontent.com/gambolputty/german-nouns/main/german_nouns/nouns.csv",
+  "downloaded": "2026-12-17"
+ },
+ {
+  "name": "FrequencyWords by Hermit Dave (OpenSubtitles 2018)",
+  "license": "CC BY-SA 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+  "home": "https://github.com/hermitdave/FrequencyWords",
+  "usedFor": "Choosing headwords, estimated level",
+  "url": "https://raw.githubusercontent.com/hermitdave/FrequencyWords/master/content/2018/de/de_50k.txt",
+  "downloaded": "2026-12-17"
+ },
+ {
+  "name": "Tatoeba (German sentences)",
+  "license": "CC BY 2.0 FR",
+  "licenseUrl": "https://creativecommons.org/licenses/by/2.0/fr/",
+  "home": "https://tatoeba.org/",
+  "usedFor": "Example sentences",
+  "url": "https://downloads.tatoeba.org/exports/per_language/deu/deu_sentences.tsv.bz2",
+  "downloaded": "2026-12-17"
+ },
+ {
+  "name": "Tatoeba (English sentences)",
+  "license": "CC BY 2.0 FR",
+  "licenseUrl": "https://creativecommons.org/licenses/by/2.0/fr/",
+  "home": "https://tatoeba.org/",
+  "usedFor": "Translations of the example sentences",
+  "url": "https://downloads.tatoeba.org/exports/per_language/eng/eng_sentences.tsv.bz2",
+  "downloaded": "2026-12-17"
+ },
+ {
+  "name": "Tatoeba (German–English links)",
+  "license": "CC BY 2.0 FR",
+  "licenseUrl": "https://creativecommons.org/licenses/by/2.0/fr/",
+  "home": "https://tatoeba.org/",
+  "usedFor": "Pairing sentences with translations",
+  "url": "https://downloads.tatoeba.org/exports/per_language/deu/deu-eng_links.tsv.bz2",
+  "downloaded": "2026-12-17"
+ }
+]
