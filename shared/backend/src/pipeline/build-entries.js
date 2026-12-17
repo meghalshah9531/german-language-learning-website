@@ -303,6 +303,9 @@ function prepositionInfo(e, w, scored, pairs, curated) {
   return { prepositions, patterns: patterns.slice(0, 5), cases: parts.join(' ') };
 }
 
+const CURATED_SICH = new Set(VERB_PREPS.filter(([v]) => /^sich /.test(v)).map(([v]) => v.slice(5)));
+const SUGGEST_SICH = new Set(SUGGEST.filter(v => /^sich /.test(v)).map(v => v.slice(5)));
+
 // ------------------------------------------------------------------ one entry
 export function buildEntry(group, ctx) {
   const variants = group.variants;
@@ -318,7 +321,9 @@ export function buildEntry(group, ctx) {
   let headword = w.word, gender = null;
   if (w.pos === 'Verb') {
     const vd = w.verb || ruleVerbData(w.word, ctx.verbTable);
-    const r = w.refl || { mode: 'nein', kasus: null, headwordSich: false };
+    let r = w.refl || { mode: 'nein', kasus: null, headwordSich: false };
+    // The page's curated lists name the reflexive verb ("sich freuen", "sich beschweren"): use that headword
+    if (!r.headwordSich && r.mode !== 'nein' && (CURATED_SICH.has(w.word) || SUGGEST_SICH.has(w.word))) r = { ...r, headwordSich: true, kasus: r.kasus || 'Akk' };
     grammar.verb = vd;
     grammar.reflexive = r.headwordSich ? r.kasus : null;
     grammar.reflexivMode = r.mode;
@@ -421,8 +426,11 @@ export function finishEntry(e, candidates, pairs, ctx) {
   };
   const de = ctx.dewikt.get(`${w.word}|${w.pos}`) || {};
   const fam = new Set();
+  // forms of the word itself (participles, the capitalised infinitive) are not family members
+  const own = new Set([w.word.toLowerCase()]);
+  if (w.verb) for (const f of [w.verb.part1, w.verb.part2, w.verb.infinitive]) if (f) own.add(f.toLowerCase());
   for (const x of [...(w.derived || []), ...(de.derived || []), ...(w.related || [])]) {
-    if (!x || x === w.word || x.split(' ').length > 1 || fam.size >= 8) continue;
+    if (!x || own.has(x.toLowerCase()) || x.split(' ').length > 1 || fam.size >= 8) continue;
     fam.add(withArticle(x));
   }
   e.wordFamily = [...fam];
