@@ -3,6 +3,7 @@
 // Themes and kinds are exactly the options of the original generator.
 // Row: [de, literal, meaning, en, register (n neutral, u umgangssprachlich, f formell, g gehoben), example, exampleEn]
 import { idiomId } from '../../../shared/backend/src/normalize.js';
+import { pickFrom } from '../../../shared/backend/src/idiom-pick.js';
 
 export const THEMES = ['Arbeit und Meetings', 'Kundengespräche und Verhandlungen', 'Alltag und Freizeit', 'Gefühle und Stimmung', 'Streit und Diskussion', 'Geld und Wohnen', 'Zeit und Stress', 'Erfolg und Misserfolg', 'Essen und Trinken', 'Freundschaft und Familie'];
 export const KINDS = { R: 'Redewendungen', S: 'Sprichwörter', U: 'umgangssprachliche Ausdrücke', F: 'Floskeln und Formulierungen für Meetings und E-Mails' };
@@ -353,18 +354,5 @@ export const GEN_IDIOMS = Object.entries(DATA).flatMap(([theme, kinds]) =>
     theme, kind: KINDS[k], example: r[5], exampleEn: r[6],
   }))));
 
-// "5 neue Ausdrücke": unseen items of the chosen theme and kind first, then the same kind from other
-// themes, then other kinds of the same theme. `exclude` holds ids or German texts already shown.
-export function pickIdioms(theme, kind, exclude = [], n = 5, rnd = Math.random) {
-  const seen = new Set(exclude.map(x => String(x).toLowerCase()));
-  const fresh = GEN_IDIOMS.filter(x => !seen.has(x.id) && !seen.has(x.de.toLowerCase()));
-  const shuffle = a => { const b = a.slice(); for (let i = b.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [b[i], b[j]] = [b[j], b[i]]; } return b; };
-  const tiers = [
-    fresh.filter(x => x.theme === theme && x.kind === kind),
-    fresh.filter(x => x.theme !== theme && x.kind === kind),
-    fresh.filter(x => x.theme === theme && x.kind !== kind),
-  ];
-  const out = [];
-  for (const t of tiers) for (const x of shuffle(t)) { if (out.length >= n) break; out.push(x); }
-  return { items: out, exact: Math.min(n, tiers[0].length), left: fresh.length - out.length };
-}
+// "5 neue Ausdrücke": see shared/backend/src/idiom-pick.js
+export const pickIdioms = (theme, kind, exclude = [], n = 5, rnd = Math.random) => pickFrom(GEN_IDIOMS, theme, kind, exclude, n, rnd);
